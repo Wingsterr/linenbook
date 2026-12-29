@@ -1,0 +1,31 @@
+{
+  "name": "Linenbook",
+  "version": "2.3.3",
+  "license": "PolyForm-Shield-1.0.0",
+  "schemaVersion": 6,
+  "syncProtocolVersion": 5,
+  "d1SchemaVersion": 5,
+  "editions": {
+    "offlinePwa": {
+      "directory": "linenbook-offline-pwa-v2.3.3",
+      "shellDigest": "888e1e50a60d8135",
+      "fileCount": 17
+    },
+    "selfHosted": {
+      "directory": "linenbook-self-hosted-v2.3.3",
+      "shellDigest": "e9fa3f9c8464d6ba",
+      "fileCount": 40
+    }
+  },
+  "inventory": {
+    "rootMetadataFiles": [
+      "LICENSE",
+      "RELEASE_NOTES.md",
+      "THIRD_PARTY_NOTICES.md",
+      "release-manifest.json"
+    ],
+    "checksumFile": "CHECKSUMS.txt",
+    "checksummedFileCount": 61,
+    "totalReleaseFileCount": 62
+  }
+}

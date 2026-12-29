@@ -7,7 +7,7 @@ labels: bug
 
 ## Edition & Version
 - Edition: (Linenbook Offline PWA / Linenbook Self-Hosted)
-- App version (from Preferences → About Linenbook): `v2.3.2`
+- App version (from Settings → About & Support): `v2.3.3`
 - Browser & OS (e.g., Safari on iOS 18, Chrome on macOS):
 
 ## What happened?

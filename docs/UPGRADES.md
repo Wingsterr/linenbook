@@ -1,6 +1,6 @@
 # Linenbook Application Updates & Upgrade Guide
 
-This document defines how Linenbook updates safely across both public deployment models—**Linenbook Offline** and **Linenbook Self-Hosted**—from `v2.3.2` onward (`v2.4`, `v2.5`, `v2.6`, `v3.0`, and later releases).
+This document defines how Linenbook updates safely across both public deployment models—**Linenbook Offline** and **Linenbook Self-Hosted**—from `v2.3.2` onward (`v2.3.3`, `v2.4`, `v2.5`, `v3.0`, and later releases).
 
 ---
 
@@ -9,16 +9,17 @@ This document defines how Linenbook updates safely across both public deployment
 ### How updates work
 
 1. **Uncached update checks:** The client registers `/sw.js` with `{ updateViaCache: 'none' }` and serves `/sw.js`, `/version.json`, and `/manifest.webmanifest` with `Cache-Control: no-cache`.
-2. **Foreground & manual checks:** The shared PWA shell controller checks for updates on startup, when returning online, when returning to a foreground tab (throttled to at most once every 30 minutes), and on demand via **Settings → Application Health → Check for updates**.
+2. **Foreground & manual checks:** The shared PWA shell controller checks for updates on startup, when returning online, when returning to a foreground tab (throttled to at most once every 30 minutes), and on demand via **Settings → Health & Diagnostics → Check for updates**.
 3. **Atomic precache swap:** A new Service Worker installs every shell file into a new content-hashed cache (`linenbook-offline-v<version>-<digest>`). Until installation finishes, the currently active shell keeps running cleanly without mixed-version asset mismatches.
-4. **Active-edit protection (no interrupted work):**
-   - If an edit modal is open, an inline task title edit is active, a drag is in progress, or an unsaved draft exists in Quick Capture, List Add, or Subtask Add, Linenbook **defers** both the update prompt and cross-tab `controllerchange` reloads.
-   - As soon as you finish or close the active edit, Linenbook flushes any pending auto-backup and presents a calm update prompt (**Update ready — Reload** or **App updated — reload when ready**).
-   - Automatic reload never destroys unsaved input.
+4. **Active-edit & Focus session protection (no interrupted work):**
+   - If an edit modal is open, an inline task/subtask edit is active, a drag is in progress, an unsaved draft exists in Quick Capture, List Add, Subtask Add, Heading Inline Add, Calendar Day Add, or Focus duration input, or a Focus countdown timer is actively running, Linenbook **defers** both the update prompt and cross-tab `controllerchange` reloads.
+   - As soon as you finish or close the active edit or pause/finish your Focus session, Linenbook flushes any pending auto-backup and presents a calm update prompt (**Update available** or **App updated — reload when ready**).
+   - Automatic reload never destroys unsaved input or interrupts an active Focus session.
 5. **Client data preservation, migrations & rollback safety:**
-   - Persistent domain data (`listbook.v5`), rolling IndexedDB recovery snapshots (`listbook-snapshots`), and device-local appearance preferences (`listbook.ui.v1`) remain untouched across Service Worker cache rotations.
-   - Future client schema versions run deterministic, tested forward migrations (`v1 → v2 → v3 → v4 → v5 → ...`) while leaving previous versioned keys untouched.
-   - **Rollback safety:** If Cloudflare Pages ever rolls back Linenbook Offline to an older build after a user has already migrated to a newer schema version—whether stored inside `listbook.v5` (`version > CURRENT`) or in a newer versioned key (`listbook.v6`, `listbook.v7`, ...)—Linenbook automatically locks storage read-only (`unsupported-version`), refuses to overwrite or silently diverge from the newer data, and preserves raw JSON download from **Backup & restore**.
+   - Persistent domain data (`listbook.v6`, schema `v6`), dedicated local attachment binaries (`listbook-attachments` IndexedDB), rolling IndexedDB recovery snapshots (`listbook-snapshots`), and device-local appearance preferences (`listbook.ui.v1`) remain untouched across Service Worker cache rotations.
+   - Upgrading from `v2.3.2` automatically migrates `listbook.v5` -> `listbook.v6` while keeping `listbook.v5` untouched for non-destructive rollback protection.
+   - Future client schema versions run deterministic, tested forward migrations (`v1 → v2 → v3 → v4 → v5 → v6 → ...`) while leaving previous versioned keys untouched.
+   - **Rollback safety:** If Cloudflare Pages ever rolls back Linenbook Offline to an older build after a user has already migrated to a newer schema version—whether stored inside `listbook.v6` (`version > CURRENT`) or in a newer versioned key (`listbook.v7`, ...)—Linenbook automatically locks storage read-only (`unsupported-version`), refuses to overwrite or silently diverge from the newer data, and preserves raw JSON download from **Settings → Data & Backups**.
 
 ### Origin continuity & domain changes
 
@@ -30,7 +31,7 @@ Browser storage (`localStorage` and `IndexedDB`) is strictly partitioned by **We
 
 ### Safari / iOS storage durability note
 
-On iOS and macOS Safari, browser tabs that are never installed to the Home Screen or Dock may be subject to Safari's script-writable storage eviction if left unopened for 7+ days. Installing Linenbook via **Add to Home Screen** (iOS/iPadOS) or **Add to Dock** (macOS Safari), and keeping occasional JSON backups via **Settings → Backup & restore**, protects your local data against browser storage cleanup.
+On iOS and macOS Safari, browser tabs that are never installed to the Home Screen or Dock may be subject to Safari's script-writable storage eviction if left unopened for 7+ days. Installing Linenbook via **Add to Home Screen** (iOS/iPadOS) or **Add to Dock** (macOS Safari), optionally requesting browser persistent storage inside **Settings → Data & Backups**, and keeping occasional JSON backups protect your local data against browser storage cleanup.
 
 ---
 
@@ -46,9 +47,9 @@ Every self-hosted deployment exposes same-origin static version metadata at `/ve
 {
   "name": "Linenbook",
   "edition": "self-hosted",
-  "version": "2.3.2",
-  "schemaVersion": 5,
-  "syncProtocolVersion": 4,
+  "version": "2.3.3",
+  "schemaVersion": 6,
+  "syncProtocolVersion": 5,
   "shellDigest": "..."
 }
 ```
@@ -60,7 +61,7 @@ Compare your running `version` against the latest signed release's `release-mani
 Inside the new release package (or repository root), inspect the exact migration requirements from your currently deployed version:
 
 ```bash
-npm run selfhost:upgrade-plan -- --from=2.3.1 --to=2.3.2
+npm run selfhost:upgrade-plan -- --from=2.3.2 --to=2.3.3
 ```
 
 The planner reads `server/migrations/manifest.json` and reports:
@@ -72,10 +73,10 @@ The planner reads `server/migrations/manifest.json` and reports:
 
 ### Standard upgrade sequence
 
-#### Case A — No D1 schema or protocol change (e.g. `2.2.0 → 2.3.2`, `2.3.1 → 2.3.2`)
+#### Case A — No D1 schema or protocol change (e.g. `2.2.0 → 2.3.2`)
 
 1. Verify your private `server/wrangler.toml` is preserved (never overwrite it from a release archive).
-2. Export fresh backups (application JSON backup + `wrangler d1 export`).
+2. Export fresh backups (application Complete Backup + `wrangler d1 export`).
 3. Install dependencies and validate:
    ```bash
    npm ci --prefix server
@@ -91,15 +92,15 @@ The planner reads `server/migrations/manifest.json` and reports:
 
 **Rollback (Case A):** Instant `npx wrangler@4.176.0 rollback --config server/wrangler.toml` is safe with zero data loss.
 
-#### Case B — Upgrade includes D1 schema migration or Sync Protocol bump (e.g. `v2.4+`, `v3.0`)
+#### Case B — Upgrade includes D1 schema migration or Sync Protocol bump (e.g. `2.3.2 → 2.3.3`, `v2.4+`, `v3.0`)
 
 1. Finish or flush pending offline edits on your devices where convenient (queued edits are still preserved across HTTP `426` upgrades, but syncing first simplifies verification).
-2. Create and verify **both** an application JSON backup and a D1 SQL export outside Git.
-3. Run `npm run selfhost:upgrade-plan -- --from=<old> --to=<new>` and follow the exact migration order in `server/migrations/manifest.json`:
-   - Apply additive pre-deploy SQL migration(s) to D1 (`npx wrangler@4.176.0 d1 execute ... --remote --config server/wrangler.toml --file ...`).
+2. Create and verify **both** an application Complete Backup (`.zip` / `.enc.linenbook` or `.json`) and a D1 SQL export outside Git.
+3. Run `npm run selfhost:upgrade-plan -- --from=2.3.2 --to=2.3.3` and follow the exact migration order in `server/migrations/manifest.json`:
+   - Apply additive pre-deploy SQL migration `server/migrations/0005_v2_3_3.sql` to D1 (`npx wrangler@4.176.0 d1 execute <db> --remote --config server/wrangler.toml --file server/migrations/0005_v2_3_3.sql`).
    - Deploy the upgraded Worker (`npx wrangler@4.176.0 deploy --config server/wrangler.toml`).
-   - If the migration defines a `postDeployReconcileFile`, apply it immediately after deploy to clear the reconciliation barrier (`503 Service Unavailable` until reconciled, preventing mixed-version timestamp drift).
-4. Verify `/version.json`, `/api/auth/status`, passkey authentication, and synchronization.
+   - Immediately apply `server/migrations/0005_post_deploy_reconcile.sql` to backfill named groups into Spaces and clear the `v2_3_3_reconciled` barrier (`503 Service Unavailable` until reconciled, preventing mixed-version drift).
+4. Verify `/version.json` (`schemaVersion: 6`, `syncProtocolVersion: 5`), `/api/auth/status`, passkey authentication, and synchronization.
 
 **Rollback (Case B):**
 

@@ -14,17 +14,17 @@ There is no central Linenbook account, no shared multi-user backend, and no tele
 ## Architecture Overview
 
 - **Static PWA shell (`dist/pwa/`):** Served by Cloudflare Workers Static Assets with strict non-inline Content Security Policy (`default-src 'self'`), same-origin cookies, and offline-first caching.
-- **Worker API (`server/src/worker.js`):** Handles WebAuthn passkey authentication (`@simplewebauthn/server`), step-up re-authentication, single-use recovery codes, edge rate limiting (`AUTH_RATE_LIMIT`), and Protocol v4 field-level sync (`/api/sync/v4`).
+- **Worker API (`server/src/worker.js`):** Handles WebAuthn passkey authentication (`@simplewebauthn/server`), step-up re-authentication, single-use recovery codes, edge rate limiting (`AUTH_RATE_LIMIT`), and Protocol v5 field-level sync (`/api/sync/v5`) covering Spaces, hierarchical Checklists and Pages (`NoteDocument v1`), and attachment metadata (`localOnly: true`; attachment binaries remain device-local and travel via Complete Backups).
 - **D1 Database (`server/schema.sql`):** Stores your single-owner account, passkey public keys, hashed recovery codes, bounded sessions (90-day absolute / 30-day idle), and synchronized entities. **Keep D1 Read Replication disabled** so atomic sequence allocation and monotonic cursors remain consistent.
 
 ## Fresh Deployment Procedure
 
 ### 1. Install Worker dependencies
 
-Inside the unpacked `linenbook-self-hosted-v2.3.2` release package directory:
+Inside the unpacked `linenbook-self-hosted-v2.3.3` release package directory:
 
 ```bash
-cd linenbook-self-hosted-v2.3.2
+cd linenbook-self-hosted-v2.3.3
 npm ci --prefix server
 ```
 
@@ -93,7 +93,7 @@ npx wrangler@4.176.0 deploy --config server/wrangler.toml
 ### 9. Enroll your first passkey and lock down bootstrap
 
 1. Open your deployed HTTPS URL in Safari, Chrome, or Edge.
-2. Open **Settings → Cloud Sync → First-time setup** and enter your one-time bootstrap token.
+2. Open **Settings → Sync & Security → Set up owner passkey** and enter your one-time bootstrap token.
 3. Register your primary passkey (for example Mac Touch ID or iPhone Face ID).
 4. **Immediately save all 8 single-use recovery codes** in a password manager or offline secure vault.
 5. Delete the bootstrap secret so nobody can ever replay first-owner enrollment:
@@ -108,7 +108,7 @@ npx wrangler@4.176.0 secret delete BOOTSTRAP_TOKEN --config server/wrangler.toml
 
 Even with cloud sync, maintain independent backups:
 
-- **Application JSON backup:** Open **Settings → Backup & restore** and export a plain or **AES-256-GCM passphrase-encrypted** JSON backup (`Linenbook-YYYY-MM-DD.json`).
+- **Application backup:** Open **Settings → Data & Backups** and export a **Complete Backup** (`.zip` or passphrase-encrypted AES-256-GCM `.enc.linenbook`, bundling all Spaces, Checklists, Pages, and local image/PDF attachments) or a lightweight metadata-only JSON / `.enc.json` backup.
 - **D1 SQL snapshot:** Before any upgrade or maintenance:
 
 ```bash

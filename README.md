@@ -1,25 +1,53 @@
 # Linenbook
 
-**A quiet desk for what matters today.**
+**Your tasks and writing, together.**
 
-Linenbook is a calm, offline-first personal checklist and daily focus Progressive Web App for Mac, iPad, tablet, web, and phone.
+Linenbook is a calm, offline-first personal productivity application for Mac, iPad, tablet, web, and phone. Organize Checklists and mixed-content Pages inside Spaces, work offline without an account, export portable encrypted backups, and optionally deploy your own passkey-protected Cloudflare sync server.
+
+![Linenbook Home](./screenshots/home.webp)
 
 - **Website:** https://linenbook.pages.dev
 - **Public Offline PWA:** https://linenbook-app.pages.dev
+- **Verification & Benchmarks:** [docs/BENCHMARKS.md](./docs/BENCHMARKS.md)
 - **Help & Support (FAQ):** https://linenbook.pages.dev/install#support
 - **Contact & Support:** linenbook.official@outlook.com
-- **Current public release:** `v2.3.2` (Welcome)
+- **Current public release:** `v2.3.3` (Foundation)
 
-> This repository hosts official Linenbook public releases, installation and self-hosting documentation, release checksums, changelogs, licensing, and issue reporting. The private development repository and historical commit log remain private.
+> This repository hosts official Linenbook public releases, installation and self-hosting documentation, verification and benchmark reports, release checksums, changelogs, licensing, and issue reporting. The private development repository and internal commit history remain private.
+
+## Key Capabilities
+
+- **Spaces, Checklists, and Pages:** Group projects inside Spaces with 64 personal icons, contextual statistics (with overdue distinguished from due today), 7-day calendar strips, scoped Universal Capture, and direct Checklist and Page creation.
+- **Structured Checklists:** Two-level collapsible headings, single-level subtasks, Tracked and Reusable modes, recurring schedules, Month and 30-day Agenda Calendar, Focus Mode, saved filters, and templates.
+- **Mixed-Content Pages:** Zero-dependency structured rich-text canvas with floating selection formatting, six application and writing typefaces, ten-color palettes, editable tables with one-click row/column controls, syntax-highlighted code blocks, embedded checklists and linked tasks, `[[` internal links with backlinks, and local image/PDF attachments.
+- **Seven Coordinated Appearances:** Quiet Desk, Aurora, Twilight, Dawn, Glacier, Bordeaux, and Monolith in Light, Dark, and System modes.
+- **Portable Backups & Ownership:** Complete `.zip` and passphrase-encrypted AES-256-GCM `.enc.linenbook` backups (including local attachments), lightweight JSON backups, and Markdown export.
 
 ## Public Editions
 
-1. **Linenbook Offline (PWA)** — Install directly from https://linenbook-app.pages.dev with no Linenbook account required. All lists, subtasks, notes, templates, saved filters, and history stay locally on your device under a strict offline Content Security Policy (`connect-src 'none'` on app pages), with automatic edit-safe updates, rolling local snapshots, plain and AES-256-GCM encrypted JSON backups, and Markdown export.
-2. **Linenbook Self-Hosted** — Download the verified `linenbook-self-hosted-v2.3.2` release package from **GitHub Releases** (see [`releases/v2.3.2/`](./releases/v2.3.2/) for archived manifests and SHA-256 checksums) to deploy your own private single-owner Cloudflare Worker + D1 sync backend in your own Cloudflare account, protected by WebAuthn passkeys, step-up confirmation, and single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
+1. **Linenbook Offline (PWA)** — Open or install directly from https://linenbook-app.pages.dev with no account required. All Spaces, Checklists, Pages, local attachments, templates, saved filters, and history stay locally on your device under a strict offline Content Security Policy (`connect-src 'none'` on app pages), with automatic edit-safe updates, rolling local snapshots, and portable backups.
+2. **Linenbook Self-Hosted** — Download the verified `linenbook-self-hosted-v2.3.3` release package from **GitHub Releases** (see [`releases/v2.3.3/`](./releases/v2.3.3/) for archived manifests and SHA-256 checksums) to deploy your own private single-owner Cloudflare Worker + D1 sync backend in your own Cloudflare account, protected by WebAuthn passkeys, step-up confirmation, and single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
+
+## Verification & Benchmarks
+
+Linenbook `v2.3.3` is backed by automated regression, browser, D1 integration, capacity-boundary, selected mutation, and clean-build reproducibility verification:
+
+- **76 ms** controlled browser LCP (`CLS 0.0151`, 1,000-task cold-load PWA on desktop localhost)
+- **261/261** automated regression tests passed · **43/43** selected security & integrity mutations detected
+- **725 KB** complete standalone application (`725,166` bytes raw / `213,862` bytes gzip) · **0** production client dependencies
+- **210/210** byte-identical files across two clean builds · **61** checksummed release files & **4** deterministic archives
+
+Read the complete methodology, verification progression, size breakdown, environments, independent verification steps, and known limitations in **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)**.
 
 ## Verifying Official Releases
 
-Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.2/CHECKSUMS.txt`):
+Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3/CHECKSUMS.txt`) and `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives:
+
+- **Downloaded release archives:**
+
+```bash
+shasum -a 256 -c ARCHIVE_CHECKSUMS.txt
+```
 
 - **Full unpacked release directory** (containing both editions and root metadata files):
 
@@ -30,11 +58,11 @@ shasum -a 256 -c CHECKSUMS.txt
 - **Single unpacked edition** (run from the directory containing `CHECKSUMS.txt` and the unpacked edition folder):
 
 ```bash
-# Linenbook Self-Hosted (33 files):
-grep 'linenbook-self-hosted-v2.3.2/' CHECKSUMS.txt | shasum -a 256 -c -
+# Linenbook Self-Hosted (40 files):
+grep 'linenbook-self-hosted-v2.3.3/' CHECKSUMS.txt | shasum -a 256 -c -
 
-# Linenbook Offline PWA (12 files):
-grep 'linenbook-offline-pwa-v2.3.2/' CHECKSUMS.txt | shasum -a 256 -c -
+# Linenbook Offline PWA (17 files):
+grep 'linenbook-offline-pwa-v2.3.3/' CHECKSUMS.txt | shasum -a 256 -c -
 ```
 
 ## License & Brand Notice
@@ -55,4 +83,4 @@ Linenbook is **source-available** under the [PolyForm Shield License 1.0.0](./LI
 
 ---
 
-Crafted by Khaled Shehadeh · Linenbook `v2.3.2`
+Crafted by Khaled Shehadeh · Linenbook `v2.3.3`
