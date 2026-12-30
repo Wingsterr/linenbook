@@ -37,7 +37,17 @@ Linenbook `v2.3.3` is backed by automated regression, browser, D1 integration, c
 - **725 KB** complete standalone application (`725,166` bytes raw / `213,862` bytes gzip) · **0** production client dependencies
 - **210/210** byte-identical files across two clean builds · **61** checksummed release files & **4** deterministic archives
 
-Read the complete methodology, verification progression, size breakdown, environments, independent verification steps, and known limitations in **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)**.
+### External HTTP Security Header Assessments (December 30, 2026)
+
+Separate from application benchmarks, live HTTPS transport and browser security response headers were assessed across both public Cloudflare Pages surfaces (HTTP header scope only; not a comprehensive security certification):
+
+| Assessment | Website (`linenbook.pages.dev`) | Application (`linenbook-app.pages.dev`) |
+|---|---|---|
+| **SecurityHeaders.com** | **A+ · 6/6** ([Report](https://securityheaders.com/?q=https%3A%2F%2Flinenbook.pages.dev%2F&followRedirects=on)) | **A+ · 6/6** ([Report](https://securityheaders.com/?q=https%3A%2F%2Flinenbook-app.pages.dev%2F&followRedirects=on)) |
+| **Mozilla HTTP Observatory** | **A+ · 145/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook.pages.dev)) | **A+ · 140/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook-app.pages.dev)) |
+| **Observatory checks** | **12/12** | **12/12** |
+
+*Verification note:* Mozilla HTTP Observatory scores and live HTTPS response headers were verified programmatically on December 30, 2026; SecurityHeaders.com `A+ · 6/6` results (behind a non-browser anti-bot challenge) were personally confirmed in a standard browser on the same date. See **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)** for the full methodology, verification progression, size breakdown, environments, independent verification steps, and known limitations.
 
 ## Verifying Official Releases
 

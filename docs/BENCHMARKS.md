@@ -105,7 +105,35 @@ Running the deterministic packager produces **61 checksummed release files** (`1
 
 ---
 
-## 5. Verification Environment & Methodology
+## 5. External HTTP Security Header Assessments (December 30, 2026)
+
+In addition to the controlled application benchmarks above, both live Cloudflare Pages production surfaces were assessed independently for HTTP transport and browser security response headers on **December 30, 2026**.
+
+> **Scope note:** External header scanners evaluate live HTTPS response headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`) and redirect/HSTS posture. They are separate from application runtime benchmarks and do **not** constitute a comprehensive application security audit or formal security certification.
+
+| Assessment | Website (`linenbook.pages.dev`) | Application (`linenbook-app.pages.dev`) |
+|---|---|---|
+| **SecurityHeaders.com** *(founder browser-confirmed)* | **A+ · `6/6`** assessed headers present — [View report](https://securityheaders.com/?q=https%3A%2F%2Flinenbook.pages.dev%2F&followRedirects=on) | **A+ · `6/6`** assessed headers present — [View report](https://securityheaders.com/?q=https%3A%2F%2Flinenbook-app.pages.dev%2F&followRedirects=on) |
+| **Mozilla HTTP Observatory** *(algorithm v6, API-verified)* | **A+ · `145/100`** (maximum achievable score) — [View report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook.pages.dev) | **A+ · `140/100`** — [View report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook-app.pages.dev) |
+| **Observatory checks passed** | **`12/12`** (`0` failed; scan `#143554867`) | **`12/12`** (`0` failed; scan `#143554868`) |
+
+### Verification methodology (automated vs. founder-observed)
+
+- **Automated verification (December 30, 2026):** Both Mozilla HTTP Observatory scores (`145/100` for `linenbook.pages.dev` and `140/100` for `linenbook-app.pages.dev`, `12/12` checks passed on each) were independently verified programmatically via the official Mozilla HTTP Observatory v2 API (`observatory-api.mdn.mozilla.net/api/v2/scan` and `/api/v2/analyze`). Direct HTTPS response-header inspection (`curl -sI`) also independently confirmed all six security headers (`Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`) served live on both origins.
+- **Founder browser observation (December 30, 2026):** Because `securityheaders.com` gates automated non-browser clients behind an anti-bot challenge (`HTTP 403`), both SecurityHeaders.com **`A+ · 6/6`** reports (as well as the live Mozilla HTTP Observatory web views for both hostnames) were personally observed and confirmed by the founder in a standard browser on December 30, 2026.
+
+### Why `linenbook-app.pages.dev` scores `140/100` vs. `145/100`
+
+Both hostnames pass all **`12/12`** Mozilla HTTP Observatory checks (`0` failed) and earn identical modifiers on `Strict-Transport-Security` (`+5`, preloaded), `Cross-Origin-Opener-Policy: same-origin` (`+10`), `Cross-Origin-Resource-Policy: same-origin` (`+10`), `Referrer-Policy: no-referrer` (`+5`), `X-Frame-Options` via CSP `frame-ancestors 'none'` (`+5`), and `X-Content-Type-Options: nosniff` (`0`).
+
+The 5-point difference comes solely from Mozilla's CSP extra-credit tier:
+
+- **`linenbook.pages.dev`** earns `+10` (`csp-implemented-with-no-unsafe-default-src-none`) using `default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`.
+- **`linenbook-app.pages.dev`** earns `+5` (`csp-implemented-with-no-unsafe`) because its Offline PWA shell declares `default-src 'self'` (alongside `connect-src 'none'`, `script-src 'self'`, `style-src 'self'`, `worker-src 'self'`, `manifest-src 'self'`, `img-src 'self' data: blob:` for local IndexedDB attachment previews, `object-src 'none'`, `form-action 'none'`, `base-uri 'none'`, and `frame-ancestors 'none'`). Application security policies were intentionally left unchanged.
+
+---
+
+## 6. Verification Environment & Methodology
 
 - **Host environment:** Apple Silicon macOS (`darwin/arm64`), Node.js `v26.15.1` (LTS), npm `11.21.3`.
 - **Browser environment:** Headless Google Chrome (`1280×820` desktop viewport and `390×844` mobile viewport checks) against a local static HTTP server replicating Cloudflare Pages headers and strict CSP.
@@ -115,7 +143,7 @@ Running the deterministic packager produces **61 checksummed release files** (`1
 
 ---
 
-## 6. Independently Verifying Official Releases
+## 7. Independently Verifying Official Releases
 
 Anyone can verify the integrity, offline isolation, and self-hosted packaging of `v2.3.3` directly from the official release assets:
 
@@ -156,12 +184,12 @@ Inspect `https://linenbook-app.pages.dev` in browser DevTools (Network tab) or v
 
 ---
 
-## 7. Known Limitations & Scope Boundaries
+## 8. Known Limitations & Scope Boundaries
 
 - **Laboratory results are not universal guarantees:** Local desktop measurements cannot predict performance on every phone, tablet, low-memory browser, or constrained mobile network.
 - **Selected mutation testing is not exhaustive:** Detecting `43/43` targeted mutations verifies strong test coverage on 43 specific security and integrity invariants; it does not prove that no undetected bugs exist elsewhere.
 - **Coverage is incomplete by design in Node:** `74.27%` V8 branch coverage covers pure logic, schema, sync, storage, and security modules exercised in Node.js; interactive UI paths are verified through browser end-to-end checks rather than synthetic DOM unit mocks.
-- **No formal certification or absolute security claim:** OWASP ASVS 5.0 (applicable Level 2) and NIST SSDF practices are used as ongoing engineering references, not as formal third-party certification. No software can guarantee absolute security, and a `0`-vulnerability audit reflects advisories known at the time of verification only.
+- **No formal certification or absolute security claim:** OWASP ASVS 5.0 (applicable Level 2) and NIST SSDF practices are used as ongoing engineering references, not as formal third-party certification. External HTTP header scans (`SecurityHeaders.com`, `Mozilla HTTP Observatory`) verify response-header and transport configuration only, not comprehensive application security. No software can guarantee absolute security, and a `0`-vulnerability audit reflects advisories known at the time of verification only.
 - **External managed security scanning:** An external hosted/managed automated security scan requiring separate third-party service authorization could not be completed during release verification and is not claimed.
 - **Manual physical-device & operator verification boundaries:** Automated browser verification ran in macOS Headless Chrome. Physical Safari on iOS/iPadOS/macOS, Firefox desktop, Android Chrome, Windows Edge/MSIX packaging, assistive-technology screen readers (VoiceOver, NVDA, Narrator), third-party passkey provider sync behavior, and individual self-hoster Cloudflare configurations remain outside automated test coverage.
 - **No competitor superiority claims:** These measurements describe Linenbook's own engineering characteristics and progression across versions; they make no claim of independently established superiority over other products.
