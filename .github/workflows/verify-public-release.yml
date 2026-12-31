@@ -1,0 +1,223 @@
+name: Public Release Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-release-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-public-assurance:
+    name: Verify public release integrity, SBOM & docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout public repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify public hygiene, docs, ASVS counts & manifest consistency
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            function walk(dir, base = dir) {
+              const out = [];
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (e.name === ".git") continue;
+                const abs = path.join(dir, e.name);
+                if (e.isDirectory()) out.push(...walk(abs, base));
+                else out.push(path.relative(base, abs).split(path.sep).join("/"));
+              }
+              return out.sort();
+            }
+
+            const files = walk(".");
+            const forbiddenPaths = [
+              /^(src|tests|design|prototypes?)\//i,
+              /(^|\/)(\.env|\.dev\.vars|wrangler\.toml|ListBook 1\.0\.html)/,
+              /\.(pem|key|map)$/i
+            ];
+            for (const f of files) {
+              for (const re of forbiddenPaths) {
+                if (re.test(f)) throw new Error("Forbidden path in public repository: " + f);
+              }
+            }
+
+            const required = [
+              "README.md",
+              "LICENSE",
+              "SECURITY.md",
+              "THIRD_PARTY_NOTICES.md",
+              "CHANGELOG.md",
+              "docs/BENCHMARKS.md",
+              "docs/SECURITY_ASSURANCE.md",
+              "docs/ASVS_5_0_MATRIX.md",
+              "docs/RELEASE_SECURITY.md",
+              "docs/SBOM.json",
+              "docs/LINENBOOK_SIGNING_KEY.pub",
+              "releases/v2.3.3/release-manifest.json",
+              "releases/v2.3.3/CHECKSUMS.txt",
+              "releases/v2.3.3/CHECKSUMS.txt.minisig",
+              "releases/v2.3.3/ARCHIVE_CHECKSUMS.txt.minisig",
+              "releases/v2.3.3/RELEASE_NOTES.md"
+            ];
+            for (const r of required) {
+              if (!fs.existsSync(r)) throw new Error("Missing required public file: " + r);
+            }
+
+            const crypto = require("crypto");
+            const expectedPubKey = "RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+";
+            const expectedPubSha256 = "6bf1fbe19d2b25f2653220e657c4b102f4e774453ce3b824dfa9059d03d04c8f";
+            const pubBytes = fs.readFileSync("docs/LINENBOOK_SIGNING_KEY.pub");
+            const pubSha256 = crypto.createHash("sha256").update(pubBytes).digest("hex");
+            const pubLines = pubBytes.toString("utf8").trim().split(/\r?\n/);
+            if (pubSha256 !== expectedPubSha256 || pubLines[pubLines.length - 1].trim() !== expectedPubKey) {
+              throw new Error("Pinned official Minisign public key mismatch in docs/LINENBOOK_SIGNING_KEY.pub (sha256=" + pubSha256 + ")");
+            }
+
+            const manifest = JSON.parse(fs.readFileSync("releases/v2.3.3/release-manifest.json", "utf8"));
+            if (manifest.version !== "2.3.3" || manifest.schemaVersion !== 6 || manifest.syncProtocolVersion !== 5 || manifest.d1SchemaVersion !== 5) {
+              throw new Error("Release manifest contract mismatch: " + JSON.stringify(manifest));
+            }
+            const checksumLines = fs.readFileSync("releases/v2.3.3/CHECKSUMS.txt", "utf8").trim().split("\n");
+            if (checksumLines.length !== manifest.inventory.checksummedFileCount) {
+              throw new Error("CHECKSUMS.txt count mismatch: " + checksumLines.length);
+            }
+
+            const secMd = fs.readFileSync("SECURITY.md", "utf8");
+            if (!secMd.includes("linenbook.official@outlook.com")) {
+              throw new Error("SECURITY.md missing official security contact email");
+            }
+
+            const asvsMd = fs.readFileSync("docs/ASVS_5_0_MATRIX.md", "utf8");
+            const fullMatrixSection = asvsMd.split("## Complete Requirement-by-Requirement Matrix")[1] || "";
+            const reqRows = [...fullMatrixSection.matchAll(/^\| `(V\d+\.\d+\.\d+)` \| L([12]) \|/gm)];
+            const uniqueIds = new Set(reqRows.map(m => m[1]));
+            if (reqRows.length !== 253 || uniqueIds.size !== 253) {
+              throw new Error("ASVS 5.0.0 L1+L2 matrix must contain exactly 253 unique official requirements; found rows=" + reqRows.length + " uniq=" + uniqueIds.size);
+            }
+
+            console.log("PASS Public hygiene, manifest (" + checksumLines.length + " files), SECURITY.md, and ASVS 5.0.0 matrix (" + uniqueIds.size + " L1+L2 reqs) verified.");
+          '
+
+      - name: Verify published v2.3.3 GitHub Release archives, inner checksums & SBOM parity
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3"
+
+          for asset in             ARCHIVE_CHECKSUMS.txt             CHECKSUMS.txt             LICENSE             RELEASE_NOTES.md             THIRD_PARTY_NOTICES.md             release-manifest.json             linenbook-offline-pwa-v2.3.3.tar.gz             linenbook-offline-pwa-v2.3.3.zip             linenbook-self-hosted-v2.3.3.tar.gz             linenbook-self-hosted-v2.3.3.zip; do
+            curl -fsSL -o "$WORK/$asset" "$BASE/$asset"
+          done
+
+          # 1. Archived repo CHECKSUMS.txt must match published GitHub Release CHECKSUMS.txt byte-for-byte
+          cmp -s releases/v2.3.3/CHECKSUMS.txt "$WORK/CHECKSUMS.txt"
+          cmp -s releases/v2.3.3/release-manifest.json "$WORK/release-manifest.json"
+
+          # 2. Verify all 4 release archives against ARCHIVE_CHECKSUMS.txt
+          (cd "$WORK" && sha256sum -c ARCHIVE_CHECKSUMS.txt)
+
+          # 3. Unpack both tar.gz editions and verify all 61 files in CHECKSUMS.txt
+          tar -xzf "$WORK/linenbook-offline-pwa-v2.3.3.tar.gz" -C "$WORK"
+          tar -xzf "$WORK/linenbook-self-hosted-v2.3.3.tar.gz" -C "$WORK"
+          (cd "$WORK" && sha256sum -c CHECKSUMS.txt)
+
+          # 4. Verify Offline PWA zero-dependency & offline CSP isolation, plus Self-Hosted SBOM/lockfile parity
+          WORK_DIR="$WORK" node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const work = process.env.WORK_DIR;
+            const offDir = path.join(work, "linenbook-offline-pwa-v2.3.3");
+            const shDir = path.join(work, "linenbook-self-hosted-v2.3.3");
+
+            if (fs.existsSync(path.join(offDir, "package.json")) || fs.existsSync(path.join(offDir, "node_modules"))) {
+              throw new Error("Offline PWA must contain zero npm packages");
+            }
+            const offHeaders = fs.readFileSync(path.join(offDir, "_headers"), "utf8");
+            if (!offHeaders.includes("connect-src '''none'''")) {
+              throw new Error("Offline PWA _headers missing connect-src none");
+            }
+
+            const srvPkg = JSON.parse(fs.readFileSync(path.join(shDir, "server/package.json"), "utf8"));
+            if (Object.keys(srvPkg.dependencies || {}).length !== 1 || srvPkg.dependencies["@simplewebauthn/server"] !== "13.3.3") {
+              throw new Error("Unexpected self-hosted server dependencies: " + JSON.stringify(srvPkg.dependencies));
+            }
+            const srvLock = JSON.parse(fs.readFileSync(path.join(shDir, "server/package-lock.json"), "utf8"));
+            const sbom = JSON.parse(fs.readFileSync("docs/SBOM.json", "utf8"));
+            const sbomServer = new Map(
+              sbom.components
+                .filter(c => String(c["bom-ref"] || "").startsWith("server:"))
+                .map(c => [c["bom-ref"], c])
+            );
+            let verifiedServerPkgs = 0;
+            for (const [k, info] of Object.entries(srvLock.packages || {})) {
+              if (!k) continue;
+              const name = k.replace(/^node_modules\//, "");
+              const ref = "server:node_modules/" + name + "@" + info.version;
+              const comp = sbomServer.get(ref);
+              if (!comp) throw new Error("SBOM missing server lockfile package: " + ref);
+              const lockHex = Buffer.from(String(info.integrity || "").replace(/^sha512-/, ""), "base64").toString("hex");
+              const sbomHex = (comp.hashes || []).find(h => h.alg === "SHA-512")?.content;
+              if (!lockHex || lockHex !== sbomHex) {
+                throw new Error("SBOM SHA-512 hash mismatch for " + ref);
+              }
+              verifiedServerPkgs++;
+            }
+            if (verifiedServerPkgs !== sbomServer.size) {
+              throw new Error("SBOM server component count mismatch: lock=" + verifiedServerPkgs + " sbom=" + sbomServer.size);
+            }
+            console.log("PASS Offline PWA isolation verified; Self-Hosted lockfile matches docs/SBOM.json (" + verifiedServerPkgs + "/" + sbomServer.size + " SHA-512 hashes).");
+          '
+
+      - name: Verify detached Minisign cryptographic signatures (fail-closed, pinned key)
+        run: |
+          set -euo pipefail
+          EXPECTED_PUBKEY="RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+"
+          EXPECTED_PUBKEY_FILE_SHA256="6bf1fbe19d2b25f2653220e657c4b102f4e774453ce3b824dfa9059d03d04c8f"
+
+          # Fail closed if official public key file is missing, modified, or unexpected
+          test -f docs/LINENBOOK_SIGNING_KEY.pub
+          echo "${EXPECTED_PUBKEY_FILE_SHA256}  docs/LINENBOOK_SIGNING_KEY.pub" | sha256sum -c -
+          ACTUAL_PUBKEY="$(tail -n 1 docs/LINENBOOK_SIGNING_KEY.pub | tr -d '\r\n')"
+          if [ "$ACTUAL_PUBKEY" != "$EXPECTED_PUBKEY" ]; then
+            echo "ERROR: docs/LINENBOOK_SIGNING_KEY.pub key string mismatch" >&2
+            exit 1
+          fi
+
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+          MINISIGN_TGZ="$WORK/minisign-2.0.1-linux.tar.gz"
+          curl -fsSL -o "$MINISIGN_TGZ" "https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz"
+          echo "a6e6f0eb5affcd13b730fcd04acc0537c9260ef03eee0b510af2c35255c4273d  $MINISIGN_TGZ" | sha256sum -c -
+          tar -xzf "$MINISIGN_TGZ" -C "$WORK"
+          MINISIGN_BIN="$WORK/minisign-linux/x86_64/minisign"
+
+          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3"
+          for f in ARCHIVE_CHECKSUMS.txt CHECKSUMS.txt; do
+            # Both repo archive and live GitHub Release must carry matching detached signatures
+            test -f "releases/v2.3.3/$f.minisig"
+            curl -fsSL -o "$WORK/$f" "$BASE/$f"
+            curl -fsSL -o "$WORK/$f.minisig" "$BASE/$f.minisig"
+            cmp -s "releases/v2.3.3/$f.minisig" "$WORK/$f.minisig"
+            OUT="$("$MINISIGN_BIN" -Vm "$WORK/$f" -P "$EXPECTED_PUBKEY")"
+            echo "$OUT"
+            echo "$OUT" | grep -Fq "Signature and comment signature verified"
+            if [ "$f" = "ARCHIVE_CHECKSUMS.txt" ]; then
+              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3 Foundation archive manifest"
+            else
+              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3 Foundation release manifest"
+            fi
+          done
+          echo "PASS Fail-closed detached Minisign cryptographic signatures verified against pinned key C62309F9FD856A01 for ARCHIVE_CHECKSUMS.txt and CHECKSUMS.txt."

@@ -1,5 +1,7 @@
 # Linenbook
 
+[![Public Release Verification](https://github.com/Linenbook/linenbook/actions/workflows/verify-public-release.yml/badge.svg)](https://github.com/Linenbook/linenbook/actions/workflows/verify-public-release.yml)
+
 **Your tasks and writing, together.**
 
 Linenbook is a calm, offline-first personal productivity application for Mac, iPad, tablet, web, and phone. Organize Checklists and mixed-content Pages inside Spaces, work offline without an account, export portable encrypted backups, and optionally deploy your own passkey-protected Cloudflare sync server.
@@ -8,12 +10,15 @@ Linenbook is a calm, offline-first personal productivity application for Mac, iP
 
 - **Website:** https://linenbook.pages.dev
 - **Public Offline PWA:** https://linenbook-app.pages.dev
+- **Security & Supply Chain Assurance:** [docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md) · [OWASP ASVS 5.0.0 Matrix](./docs/ASVS_5_0_MATRIX.md)
+- **Release Signing & Verification Guide:** [docs/RELEASE_SECURITY.md](./docs/RELEASE_SECURITY.md) · [CycloneDX 1.5 SBOM](./docs/SBOM.json)
 - **Verification & Benchmarks:** [docs/BENCHMARKS.md](./docs/BENCHMARKS.md)
+- **Responsible Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
 - **Help & Support (FAQ):** https://linenbook.pages.dev/install#support
 - **Contact & Support:** linenbook.official@outlook.com
 - **Current public release:** `v2.3.3` (Foundation)
 
-> This repository hosts official Linenbook public releases, installation and self-hosting documentation, verification and benchmark reports, release checksums, changelogs, licensing, and issue reporting. The private development repository and internal commit history remain private.
+> This repository hosts official Linenbook public releases, installation and self-hosting documentation, security self-assessments, verification and benchmark reports, SBOMs, release checksums, changelogs, licensing, and issue reporting. The private development repository and internal commit history remain private.
 
 ## Key Capabilities
 
@@ -47,11 +52,25 @@ Separate from application benchmarks, live HTTPS transport and browser security 
 | **Mozilla HTTP Observatory** | **A+ · 145/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook.pages.dev)) | **A+ · 140/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook-app.pages.dev)) |
 | **Observatory checks** | **12/12** | **12/12** |
 
-*Verification note:* Mozilla HTTP Observatory scores and live HTTPS response headers were verified programmatically on December 30, 2026; SecurityHeaders.com `A+ · 6/6` results (behind a non-browser anti-bot challenge) were personally confirmed in a standard browser on the same date. See **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)** for the full methodology, verification progression, size breakdown, environments, independent verification steps, and known limitations.
+*Verification note:* Mozilla HTTP Observatory scores and live HTTPS response headers were verified programmatically on December 30, 2026; SecurityHeaders.com `A+ · 6/6` results (behind a non-browser anti-bot challenge) were personally confirmed in a standard browser on the same date. See **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)** for full benchmark methodology and limitations.
+
+### Security Assurance & Release Integrity
+
+- **OWASP ASVS 5.0.0 self-assessment:** **131/156** applicable Level 1 & Level 2 requirements verified (**44/50** L1, **87/106** L2; **253** total official L1+L2 requirements assessed with explicit gaps and trade-offs documented — self-assessment only, not formal certification). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md)** and **[docs/ASVS_5_0_MATRIX.md](./docs/ASVS_5_0_MATRIX.md)**.
+- **OWASP ZAP 2.17.1 passive scan:** **0** high and **0** medium alerts across three disposable local synthetic targets (website, Offline PWA, and Self-Hosted PWA + Worker API; strictly passive, not penetration testing). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md#2-owasp-zap-passive-assessment)**.
+- **Continuous public verification:** [Public Release Verification workflow](./.github/workflows/verify-public-release.yml) verifies published release SHA-256 checksums, fail-closed Minisign signatures against the pinned publisher key (`Key ID C62309F9FD856A01`), SBOM/dependency parity, and public documentation hygiene on free read-only GitHub Actions runners (verifies published public release artifacts only, not private-source SAST or SLSA build provenance).
+- **Release signing & Minisign verification:** Official `v2.3.3` manifests are signed with Linenbook's offline Ed25519 Minisign key (`RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+`, Key ID `C62309F9FD856A01`, [`docs/LINENBOOK_SIGNING_KEY.pub`](./docs/LINENBOOK_SIGNING_KEY.pub) SHA-256 `6bf1fbe19d2b25f2653220e657c4b102f4e774453ce3b824dfa9059d03d04c8f`; cross-check at https://linenbook.pages.dev/docs#signing-key). Complete macOS, Windows, and Linux verification steps, key custody policy, and GitHub Immutable Releases workflow are documented in **[docs/RELEASE_SECURITY.md](./docs/RELEASE_SECURITY.md)**.
 
 ## Verifying Official Releases
 
-Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3/CHECKSUMS.txt`) and `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives:
+Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3/CHECKSUMS.txt`), `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives, and detached Minisign Ed25519 signatures (`ARCHIVE_CHECKSUMS.txt.minisig`, `CHECKSUMS.txt.minisig`):
+
+- **Cryptographic publisher signature (Minisign):**
+
+```bash
+minisign -Vm ARCHIVE_CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+
+minisign -Vm CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+
+```
 
 - **Downloaded release archives:**
 
