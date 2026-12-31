@@ -146,7 +146,7 @@ jobs:
               throw new Error("Offline PWA must contain zero npm packages");
             }
             const offHeaders = fs.readFileSync(path.join(offDir, "_headers"), "utf8");
-            if (!offHeaders.includes("connect-src '''none'''")) {
+            if (!offHeaders.includes("connect-src \x27none\x27")) {
               throw new Error("Offline PWA _headers missing connect-src none");
             }
 
@@ -211,7 +211,7 @@ jobs:
             curl -fsSL -o "$WORK/$f" "$BASE/$f"
             curl -fsSL -o "$WORK/$f.minisig" "$BASE/$f.minisig"
             cmp -s "releases/v2.3.3/$f.minisig" "$WORK/$f.minisig"
-            OUT="$("$MINISIGN_BIN" -Vm "$WORK/$f" -P "$EXPECTED_PUBKEY")"
+            OUT="$("$MINISIGN_BIN" -Vm "$WORK/$f" -P "$EXPECTED_PUBKEY" 2>&1)"
             echo "$OUT"
             echo "$OUT" | grep -Fq "Signature and comment signature verified"
             if [ "$f" = "ARCHIVE_CHECKSUMS.txt" ]; then
