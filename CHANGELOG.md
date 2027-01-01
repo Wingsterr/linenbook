@@ -2,6 +2,11 @@
 
 All notable public releases of **Linenbook** are documented here.
 
+## [2.3.3-r3] — Foundation (Hotfix)
+
+### Highlights
+- **Full-Bleed macOS & Adaptive PWA Icon:** Replaced the padded maskable icon with a full-bleed Linen Cover design so macOS Dock squircles and Android adaptive masks display at native size without an outer double frame.
+
 ## [2.3.3-r2] — Foundation (Hotfix)
 
 ### Highlights

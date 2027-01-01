@@ -1,8 +1,8 @@
-# Linenbook v2.3.3-r2 — Verification & Benchmarks
+# Linenbook v2.3.3-r3 — Verification & Benchmarks
 
-This document summarizes the automated verification results, performance measurements, artifact sizes, reproducibility checks, test environments, and known limitations for **Linenbook `v2.3.3-r2` (Foundation)** (`schema v6`, `Sync Protocol v5`, `D1 schema v5`).
+This document summarizes the automated verification results, performance measurements, artifact sizes, reproducibility checks, test environments, and known limitations for **Linenbook `v2.3.3-r3` (Foundation)** (`schema v6`, `Sync Protocol v5`, `D1 schema v5`).
 
-All measurements below reflect controlled local verification against the `v2.3.3-r2` release build. They are published so users and self-hosters can inspect how Linenbook is verified, check official release files independently, and understand where automated testing ends.
+All measurements below reflect controlled local verification against the `v2.3.3-r3` release build. They are published so users and self-hosters can inspect how Linenbook is verified, check official release files independently, and understand where automated testing ends.
 
 ---
 
@@ -54,21 +54,21 @@ Sizes below distinguish **raw uncompressed size**, **gzip-compressed transfer si
 | Artifact / Scope | Files | Raw Size | Gzip (level 9) | Notes |
 |---|---:|---:|---:|---|
 | Standalone HTML *(internal/recovery reference)* | 1 | **769,593 bytes** (`770 KB`) | **226,949 bytes** (`227 KB`) | Self-contained HTML with inline CSS/JS; zero network/sync code; not published as a web download |
-| **Linenbook Offline PWA** — installed app shell *(Service Worker precache)* | 9 | **791,009 bytes** | **239,192 bytes** | Assets stored in Cache Storage (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, SVG + 4 PNG icons) |
-| **Linenbook Offline PWA** — full static directory | 17 | **1,090,307 bytes** | **522,993 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
-| **Linenbook Self-Hosted PWA** — installed app shell *(Service Worker precache)* | 9 | **871,721 bytes** | **260,987 bytes** | Includes passkey auth & Sync Protocol v5 client; zero third-party client runtime packages |
-| **Linenbook Self-Hosted PWA** — full static directory | 17 | **1,170,881 bytes** | **544,784 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
+| **Linenbook Offline PWA** — installed app shell *(Service Worker precache)* | 9 | **789,718 bytes** | **237,691 bytes** | Assets stored in Cache Storage (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, SVG + 4 PNG icons) |
+| **Linenbook Offline PWA** — full static directory | 17 | **1,089,016 bytes** | **521,492 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
+| **Linenbook Self-Hosted PWA** — installed app shell *(Service Worker precache)* | 9 | **870,430 bytes** | **259,485 bytes** | Includes passkey auth & Sync Protocol v5 client; zero third-party client runtime packages |
+| **Linenbook Self-Hosted PWA** — full static directory | 17 | **1,169,590 bytes** | **543,281 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
 
 ### Official Release Archives & Checksum Inventory
 
-Packaging `v2.3.3-r2` produces **63 checksummed release files** (`18` Offline PWA + `41` Self-Hosted + `4` root release metadata files; `64` total including `CHECKSUMS.txt`) and **4 deterministic release archives** (`ARCHIVE_CHECKSUMS.txt`):
+Packaging `v2.3.3-r3` produces **63 checksummed release files** (`18` Offline PWA + `41` Self-Hosted + `4` root release metadata files; `64` total including `CHECKSUMS.txt`) and **4 deterministic release archives** (`ARCHIVE_CHECKSUMS.txt`):
 
 | Release Archive | Included Files | Archive Size (bytes) |
 |---|---:|---:|
-| `linenbook-offline-pwa-v2.3.3-r2.tar.gz` | 18 | **526,947** |
-| `linenbook-offline-pwa-v2.3.3-r2.zip` | 18 | **528,304** |
-| `linenbook-self-hosted-v2.3.3-r2.tar.gz` | 41 | **614,985** |
-| `linenbook-self-hosted-v2.3.3-r2.zip` | 41 | **626,646** |
+| `linenbook-offline-pwa-v2.3.3-r3.tar.gz` | 18 | **525,717** |
+| `linenbook-offline-pwa-v2.3.3-r3.zip` | 18 | **526,803** |
+| `linenbook-self-hosted-v2.3.3-r3.tar.gz` | 41 | **613,036** |
+| `linenbook-self-hosted-v2.3.3-r3.zip` | 41 | **625,143** |
 
 *Note:* Summary kilobyte displays use `1 KB = 1,000 bytes` (`769,593 bytes ≈ 770 KB`, or `751.6 KiB`).
 
@@ -125,14 +125,14 @@ minisign -Vm CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSA
 shasum -a 256 -c ARCHIVE_CHECKSUMS.txt
 
 # 3. Verify an unpacked edition against CHECKSUMS.txt
-grep 'linenbook-offline-pwa-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
-grep 'linenbook-self-hosted-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-offline-pwa-v2.3.3-r3/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-self-hosted-v2.3.3-r3/' CHECKSUMS.txt | shasum -a 256 -c -
 ```
 
-Inside an unpacked `linenbook-self-hosted-v2.3.3-r2` directory (Node.js `22.13+`):
+Inside an unpacked `linenbook-self-hosted-v2.3.3-r3` directory (Node.js `22.13+`):
 
 ```bash
-cd linenbook-self-hosted-v2.3.3-r2
+cd linenbook-self-hosted-v2.3.3-r3
 npm ci --prefix server
 npm audit --prefix server
 npm run selfhost:check-migrations
