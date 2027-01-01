@@ -12,7 +12,7 @@ Linenbook separates release assurance into three explicit, non-overlapping layer
 |---|---|---|---|
 | **1. Integrity Checksums** | SHA-256 manifests (`CHECKSUMS.txt`, `ARCHIVE_CHECKSUMS.txt`) | Downloaded archives and unpacked files match the published manifest hashes without corruption or accidental mismatch. | Alone, checksums hosted on the same origin do not prove who created the manifest if a hosting account were compromised. |
 | **2. Publisher Signatures *(Minisign Ed25519)*** | Detached `.minisig` signatures created with the founder's offline private key (`minisign -G -E`) | Cryptographically proves that the checksum manifests (and signed trusted comment) were approved by Linenbook's publisher key, independently of GitHub's transport or account layer. | Does not prove that binaries were built inside an isolated third-party CI environment (that requires full build provenance). |
-| **3. GitHub Immutable Releases & Automatic Attestations** *(enabled for `v2.3.4+`)* | GitHub repository immutability lock + GitHub-signed Sigstore release attestation (`gh release verify`) | Prevents post-publish modification or deletion of release assets and tags on GitHub, and attests that a given asset belonged to that exact published GitHub release and commit SHA. | **Not** full SLSA build provenance for private source builds, and **does not retroactively lock** previously published mutable releases (`v2.3.2`, `v2.3.3`). |
+| **3. GitHub Immutable Releases & Automatic Attestations** *(enabled for `v2.3.3-r1+`)* | GitHub repository immutability lock + GitHub-signed Sigstore release attestation (`gh release verify`) | Prevents post-publish modification or deletion of release assets and tags on GitHub, and attests that a given asset belonged to that exact published GitHub release and commit SHA. | **Not** full SLSA build provenance for private source builds, and **does not retroactively lock** previously published mutable releases (`v2.3.2`, `v2.3.3`). |
 
 > **SLSA Build Provenance Distinction:** Because Linenbook's development source repository remains private under the PolyForm Shield 1.0.0 distribution model, public CI verifies published release artifacts rather than building from source. Full SLSA Build Level 2/3 provenance and full-source CodeQL scanning are evaluated for future Fortress architecture only if compatible with private-source boundaries and zero recurring cost constraints.
 
@@ -44,6 +44,10 @@ Added alongside the untouched `v2.3.3` manifests and archives on **December 31, 
 | `ARCHIVE_CHECKSUMS.txt.minisig` | 306 | `19160d773a89b01b8a60b50116202d10eed8767f513eb4f6706a229eeb48d81a` | `Linenbook v2.3.3 Foundation archive manifest` |
 | `CHECKSUMS.txt.minisig` | 306 | `f43f1f32abd0bf7c180954ab2b9d1e5f2f8bc2f4ac0635992c2a951b16da268e` | `Linenbook v2.3.3 Foundation release manifest` |
 
+### Revision `v2.3.3-r1` Separation Guarantee
+
+Any published `v2.3.3-r1` Foundation revision is packaged, archived, signed, and verified strictly under its own distinct release identity (`releases/v2.3.3-r1/`, `linenbook-*-v2.3.3-r1.{tar.gz,zip}`, and distinct `v2.3.3-r1` Minisign trusted comments). The historical `v2.3.3` release assets, manifests, detached signatures, and Git tag remain permanently untouched.
+
 ### Official Public Signing Key & Fingerprint
 
 - **Selected signing tool:** **[Minisign](https://jedisct1.github.io/minisign/)** using classic **Ed25519 (`.minisig`)** keys (`minisign -G -E`), chosen for minimal attack surface, zero GPG web-of-trust complexity, cryptographically signed trusted comments, and universal verification across macOS (`minisign 2.x`), Linux (`minisign 0.11/0.12/2.x`), Windows, and OpenBSD `signify`.
@@ -59,7 +63,7 @@ Added alongside the untouched `v2.3.3` manifests and archives on **December 31, 
 - **Official publication channels for out-of-band cross-checking:**
   1. [`docs/LINENBOOK_SIGNING_KEY.pub`](./LINENBOOK_SIGNING_KEY.pub) in this repository
   2. This document (`docs/RELEASE_SECURITY.md`)
-  3. The official Linenbook documentation page (`https://linenbook.pages.dev/docs#signing-key`)
+  3. The official Linenbook documentation page (`https://linenbook.app/docs#signing-key`)
 
 ---
 
@@ -90,17 +94,17 @@ Download the desired release archive(s), `ARCHIVE_CHECKSUMS.txt`, `CHECKSUMS.txt
 
 ### Step 2 — Verify Detached Cryptographic Signatures
 
-Cross-check the official Linenbook public key (`RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+`, Key ID `C62309F9FD856A01`) across both GitHub (`docs/LINENBOOK_SIGNING_KEY.pub`) and `https://linenbook.pages.dev/docs#signing-key`, then verify both manifests:
+Cross-check the official Linenbook public key (`RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+`, Key ID `C62309F9FD856A01`) across both GitHub (`docs/LINENBOOK_SIGNING_KEY.pub`) and `https://linenbook.app/docs#signing-key`, then verify both manifests:
 
 ```bash
 # Verify the archive checksum manifest
 minisign -Vm ARCHIVE_CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+
 
-# Verify the 61-file inner release checksum manifest
+# Verify the inner release checksum manifest
 minisign -Vm CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+
 ```
 
-Confirm that Minisign outputs `Signature and comment signature verified` and inspect the signed `Trusted comment` line (`Linenbook v2.3.3 Foundation archive manifest` / `Linenbook v2.3.3 Foundation release manifest`).
+Confirm that Minisign outputs `Signature and comment signature verified` and inspect the signed `Trusted comment` line matching your downloaded release (for example, `Linenbook v2.3.3-r1 Foundation archive manifest` / `Linenbook v2.3.3-r1 Foundation release manifest`, or `v2.3.3` for the original baseline).
 
 ### Step 3 — Verify SHA-256 Checksums of Archives and Unpacked Files
 
@@ -142,9 +146,9 @@ Get-Content ARCHIVE_CHECKSUMS.txt | ForEach-Object {
 }
 ```
 
-### Step 4 — Verify GitHub Release Attestations *(Future Immutable Releases)*
+### Step 4 — Verify GitHub Release Attestations *(Immutable Releases: `v2.3.3-r1+`)*
 
-For future releases published **after** GitHub Immutable Releases is enabled on the repository (`v2.3.4+`), you can additionally verify GitHub's automatic release attestation via the GitHub CLI:
+For releases published **after** GitHub Immutable Releases was enabled on the repository (`v2.3.3-r1+`), you can additionally verify GitHub's automatic release attestation via the GitHub CLI:
 
 ```bash
 gh release verify v<VERSION> --repo Linenbook/linenbook
@@ -157,7 +161,7 @@ gh release verify-asset v<VERSION> linenbook-self-hosted-v<VERSION>.tar.gz --rep
 
 ## 4. Future Release Publication Workflow (GitHub Immutable Releases)
 
-GitHub Immutable Releases is enabled on `Linenbook/linenbook`, so published future release assets and tags become permanently locked and cannot be modified, appended, or deleted. All future releases (`v2.3.4+`) must follow this strict **draft-first** workflow:
+GitHub Immutable Releases is enabled on `Linenbook/linenbook`, so published release assets and tags (`v2.3.3-r1+`) become permanently locked and cannot be modified, appended, or deleted. All new releases must follow this strict **draft-first** workflow:
 
 1. **Build & Package Reproducibly:** Run clean-build verification (`2`-clean-build byte-identical check) and `release:package` to produce deterministic archives, `CHECKSUMS.txt`, `ARCHIVE_CHECKSUMS.txt`, and `release-manifest.json`.
 2. **Sign Offline Under Founder Custody:** Founder verifies local archive and manifest SHA-256 hashes, then signs `CHECKSUMS.txt` and `ARCHIVE_CHECKSUMS.txt` locally with the offline Minisign key (`minisign -Sm ... -t "Linenbook v<VERSION> ..."`).
@@ -173,16 +177,16 @@ GitHub Immutable Releases is enabled on `Linenbook/linenbook`, so published futu
 ### Custody & Backup Policy
 - **Exclusive founder custody:** The Minisign secret key (`minisign.key`) is generated and stored solely on founder-controlled hardware protected by a strong, unique passphrase (never stored in Git, CI secrets, cloud build logs, backups of the repository, or shared with automated agents).
 - **Offline encrypted backup:** Maintain at least two physically separate encrypted offline backups of the passphrase-protected secret key (e.g., encrypted hardware media / offline vault), stored separately from the passphrase recovery record.
-- **Public key transparency:** The public key (`RW...`) is published identically across `docs/LINENBOOK_SIGNING_KEY.pub`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.pages.dev/docs`.
+- **Public key transparency:** The public key (`RW...`) is published identically across `docs/LINENBOOK_SIGNING_KEY.pub`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.app/docs`.
 
 ### Planned Key Rotation
 1. Generate a new Ed25519 keypair offline under exclusive founder custody (`minisign -G -E`).
 2. Publish a dated rotation notice signed by **both** the outgoing key and the incoming key, listing the new key ID and effective date.
-3. Update `docs/LINENBOOK_SIGNING_KEY.pub`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.pages.dev/docs`, archiving the previous public key with its valid date window so historical releases remain verifiable.
+3. Update `docs/LINENBOOK_SIGNING_KEY.pub`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.app/docs`, archiving the previous public key with its valid date window so historical releases remain verifiable.
 
 ### Suspected Key Compromise Response
 If the private signing key or its passphrase is ever suspected of unauthorized exposure:
-1. **Immediate revocation notice:** Publish a prominent revocation advisory in `SECURITY.md`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.pages.dev/docs` naming the compromised key ID and timestamp after which signatures from that key must not be trusted.
+1. **Immediate revocation notice:** Publish a prominent revocation advisory in `SECURITY.md`, `docs/RELEASE_SECURITY.md`, and `https://linenbook.app/docs` naming the compromised key ID and timestamp after which signatures from that key must not be trusted.
 2. **Audit published releases:** Independently compare every published GitHub Release asset and manifest against offline founder-archived SHA-256 records and GitHub immutable release attestations.
 3. **Issue replacement key:** Generate a fresh offline keypair (`minisign -G -E`), publish the new public key across all official channels, and re-sign verified manifests with the new key (keeping the historical SHA-256 digests unchanged).
 4. **Notify affected users:** Document the incident, scope, and verification steps transparently in GitHub Security Advisories and release notes.

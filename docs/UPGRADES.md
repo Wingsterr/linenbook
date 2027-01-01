@@ -25,7 +25,7 @@ This document defines how Linenbook updates safely across both public deployment
 
 Browser storage (`localStorage` and `IndexedDB`) is strictly partitioned by **Web Origin** (`scheme + host + port`).
 
-- The initial public Linenbook Offline origin is `https://linenbook-app.pages.dev` (subject to availability), paired with the official website at `https://linenbook.pages.dev`.
+- The public Linenbook Offline application origin remains `https://linenbook-app.pages.dev`, paired with the official website at `https://linenbook.app` (`https://linenbook.pages.dev` redirects permanently to `https://linenbook.app` via HTTP `301`).
 - Moving Linenbook Offline from `https://linenbook-app.pages.dev` to another domain via an automatic HTTP redirect (`301`/`302`/`308`) would **strand** existing users' local data on the original origin.
 - **Policy:** If a future custom domain is ever adopted, **`https://linenbook-app.pages.dev` must remain live without blind redirects**, serving an interactive export/migration bridge that detects local data, lets users export a verified backup (plain or AES-256-GCM encrypted JSON), and links to the new origin to restore it safely.
 

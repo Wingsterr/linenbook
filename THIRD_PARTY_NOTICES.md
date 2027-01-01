@@ -233,5 +233,5 @@ Used solely during private local builds and static verification (`npm run build`
 
 ## 6. Distribution Compliance Rule
 
-- **Release Bundle Distribution** (including `linenbook-self-hosted-v2.3.3` where users install dependencies locally via `npm ci --prefix server`): retain this file alongside `LICENSE`, `server/package.json`, and `server/package-lock.json`.
+- **Release Bundle Distribution** (including `linenbook-self-hosted-v2.3.3-r1` where users install dependencies locally via `npm ci --prefix server`): retain this file alongside `LICENSE`, `server/package.json`, and `server/package-lock.json`.
 - **Pre-Bundled Worker Distribution** (if Linenbook ever distributes a compiled Worker bundle containing `node_modules` code): ship this complete `THIRD_PARTY_NOTICES.md` file alongside the bundle so all `MIT`, `BSD-3-Clause`, `Apache-2.0`, and `0BSD` notice requirements are satisfied.

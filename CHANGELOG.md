@@ -2,6 +2,14 @@
 
 All notable public releases of **Linenbook** are documented here.
 
+## [2.3.3-r1] — Foundation (Polish & Security Hardening)
+
+### Highlights
+- **Move Checklists & Pages Anywhere:** Relocate existing Checklists and Pages across Spaces, Pages, and top-level locations while preserving IDs, tasks, attachments, links, and Undo history.
+- **Native Toggle Blocks:** Add collapsible Toggle sections inside Pages (nested up to 3 levels deep) with full keyboard and screen-reader support, collapsed-content search, lossless block conversions, and safe HTTP `426` protection for older sync clients.
+- **Navigation & Calm UI Refinements:** Compact Home Spaces shortcuts (working seamlessly when the sidebar is collapsed), compact single-row Space overview cards (capped at six with discreet `Show more`/`Show less` expansion), contextual resting-hidden drag handles across desktop and touch, refined floating formatting controls, fixed-geometry Settings, and fast Health & Diagnostics.
+- **Security Hardening:** `__Host-lb_session` HTTPS cookies with automatic migration, step-up session token rotation, 140-bit single-use recovery codes (preserving legacy codes until rotated), 20-session LRU cap, step-up remote session revocation, proactive cross-device auth alerts, lossless EXIF/XMP stripping on new local image imports, HSTS `includeSubDomains`, static `404.html` pages, strict HTTP framing and static-extension guards, and a full 345-requirement OWASP ASVS 5.0.0 self-assessment.
+
 ## [2.3.3] — Foundation
 
 ### Highlights
@@ -15,7 +23,7 @@ All notable public releases of **Linenbook** are documented here.
 
 ### Highlights
 - **First-time Welcome experience:** Calm five-stage introduction (`Welcome`, optional `Personalization`, live `Appearance` preview across Quiet Desk, Aurora, Twilight, and Dawn in System/Light/Dark modes, edition-accurate `Discover Linenbook` overview, and `Completion`) that is skippable, resumable, non-destructively revisit-able from Settings, and strictly suppressed for existing or restored spaces.
-- **About Linenbook:** Restrained Settings section with version info, links to https://linenbook.pages.dev and Help & Support (https://linenbook.pages.dev/install#support), official contact (`linenbook.official@outlook.com` with copy action), and `Rediscover Linenbook`.
+- **About Linenbook:** Restrained Settings section with version info, links to https://linenbook.app and Help & Support (https://linenbook.app/install#support), official contact (`linenbook.official@outlook.com` with copy action), and `Rediscover Linenbook`.
 - **Two Public Editions:**
   - **Linenbook Offline (PWA):** Zero-account, zero-dependency local-first PWA (`connect-src 'none'` document CSP, scoped `/sw.js` `connect-src 'self'`, edit-safe automatic updates, future-schema rollback protection, plain & AES-256-GCM encrypted JSON backups, Markdown export).
   - **Linenbook Self-Hosted:** Independent single-owner Cloudflare Workers + D1 package with WebAuthn passkeys, step-up authentication, single-use recovery codes, atomic field-level sync, and zero-dependency CLI helpers (`scripts/self-host.mjs`).

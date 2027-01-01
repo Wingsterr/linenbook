@@ -1,14 +1,14 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability Disclosure
-    url: https://linenbook.pages.dev/legal#privacy-policy
+    url: https://linenbook.app/legal#privacy-policy
     about: Report security issues privately via GitHub Security Advisories or linenbook.official@outlook.com instead of public issues.
   - name: Help & Support (FAQ)
-    url: https://linenbook.pages.dev/install#support
+    url: https://linenbook.app/install#support
     about: Answers on installation, local storage, backups, updates, passkeys, and recovery codes.
   - name: Contact & Support (linenbook.official@outlook.com)
-    url: https://linenbook.pages.dev/legal#operator
+    url: https://linenbook.app/legal#operator
     about: General inquiries, privacy questions, and support via linenbook.official@outlook.com.
   - name: Documentation & Self-Hosting Guide
-    url: https://linenbook.pages.dev/docs
+    url: https://linenbook.app/docs
     about: Architecture, storage boundaries, backups, and self-hosting documentation.

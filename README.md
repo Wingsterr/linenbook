@@ -8,43 +8,42 @@ Linenbook is a calm, offline-first personal productivity application for Mac, iP
 
 ![Linenbook Home](./screenshots/home.webp)
 
-- **Website:** https://linenbook.pages.dev
+- **Website:** https://linenbook.app
 - **Public Offline PWA:** https://linenbook-app.pages.dev
 - **Security & Supply Chain Assurance:** [docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md) · [OWASP ASVS 5.0.0 Matrix](./docs/ASVS_5_0_MATRIX.md)
 - **Release Signing & Verification Guide:** [docs/RELEASE_SECURITY.md](./docs/RELEASE_SECURITY.md) · [CycloneDX 1.5 SBOM](./docs/SBOM.json)
 - **Verification & Benchmarks:** [docs/BENCHMARKS.md](./docs/BENCHMARKS.md)
 - **Responsible Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
-- **Help & Support (FAQ):** https://linenbook.pages.dev/install#support
+- **Help & Support (FAQ):** https://linenbook.app/install#support
 - **Contact & Support:** linenbook.official@outlook.com
-- **Current public release:** `v2.3.3` (Foundation)
+- **Current public release:** `v2.3.3-r1` (Foundation)
 
 > This repository hosts official Linenbook public releases, installation and self-hosting documentation, security self-assessments, verification and benchmark reports, SBOMs, release checksums, changelogs, licensing, and issue reporting. The private development repository and internal commit history remain private.
 
 ## Key Capabilities
 
-- **Spaces, Checklists, and Pages:** Group projects inside Spaces with 64 personal icons, contextual statistics (with overdue distinguished from due today), 7-day calendar strips, scoped Universal Capture, and direct Checklist and Page creation.
+- **Spaces, Checklists, and Pages:** Group projects inside Spaces with 64 personal icons, compact overview dashboards (expanding discreetly past six items with `Show more`/`Show less`), 7-day calendar strips, scoped Quick Capture, compact Home Spaces shortcuts, structural relocation of existing Checklists and Pages, and inline nested subpages.
 - **Structured Checklists:** Two-level collapsible headings, single-level subtasks, Tracked and Reusable modes, recurring schedules, Month and 30-day Agenda Calendar, Focus Mode, saved filters, and templates.
-- **Mixed-Content Pages:** Zero-dependency structured rich-text canvas with floating selection formatting, six application and writing typefaces, ten-color palettes, editable tables with one-click row/column controls, syntax-highlighted code blocks, embedded checklists and linked tasks, `[[` internal links with backlinks, and local image/PDF attachments.
+- **Mixed-Content Pages:** Structured rich-text canvas with native collapsible Toggle blocks (nested up to 3 levels deep), floating selection formatting, six application and writing typefaces, ten-color palettes, editable tables, syntax-highlighted code blocks, embedded checklists and linked tasks, `[[` internal links with backlinks, and device-local image and PDF attachments.
 - **Seven Coordinated Appearances:** Quiet Desk, Aurora, Twilight, Dawn, Glacier, Bordeaux, and Monolith in Light, Dark, and System modes.
 - **Portable Backups & Ownership:** Complete `.zip` and passphrase-encrypted AES-256-GCM `.enc.linenbook` backups (including local attachments), lightweight JSON backups, and Markdown export.
 
 ## Public Editions
 
-1. **Linenbook Offline (PWA)** — Open or install directly from https://linenbook-app.pages.dev with no account required. All Spaces, Checklists, Pages, local attachments, templates, saved filters, and history stay locally on your device under a strict offline Content Security Policy (`connect-src 'none'` on app pages), with automatic edit-safe updates, rolling local snapshots, and portable backups.
-2. **Linenbook Self-Hosted** — Download the verified `linenbook-self-hosted-v2.3.3` release package from **GitHub Releases** (see [`releases/v2.3.3/`](./releases/v2.3.3/) for archived manifests and SHA-256 checksums) to deploy your own private single-owner Cloudflare Worker + D1 sync backend in your own Cloudflare account, protected by WebAuthn passkeys, step-up confirmation, and single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
+1. **Linenbook Offline (PWA)** — Open or install from https://linenbook-app.pages.dev with no account required. All data stays locally on your device under a strict offline Content Security Policy (`connect-src 'none'`), with automatic edit-safe updates, rolling local snapshots, and portable backups.
+2. **Linenbook Self-Hosted** — Download `linenbook-self-hosted-v2.3.3-r1` from **GitHub Releases** (manifests archived in [`releases/v2.3.3-r1/`](./releases/v2.3.3-r1/)) to run your own private single-owner Cloudflare Worker + D1 sync server protected by WebAuthn passkeys, `__Host-` HTTPS cookies, step-up re-authentication, and 140-bit single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
 
 ## Verification & Benchmarks
 
-Linenbook `v2.3.3` is backed by automated regression, browser, D1 integration, capacity-boundary, selected mutation, and clean-build reproducibility verification:
+Linenbook `v2.3.3-r1` is verified with automated regression, real local D1, browser, capacity, selected mutation, and clean two-build reproducibility checks:
 
-- **76 ms** controlled browser LCP (`CLS 0.0151`, 1,000-task cold-load PWA on desktop localhost)
-- **261/261** automated regression tests passed · **43/43** selected security & integrity mutations detected
-- **725 KB** complete standalone application (`725,166` bytes raw / `213,862` bytes gzip) · **0** production client dependencies
-- **210/210** byte-identical files across two clean builds · **61** checksummed release files & **4** deterministic archives
+- **769 KB** complete standalone build (`768,866` bytes raw / `226,758` bytes gzip) · **0** production client dependencies
+- **100% byte-identical** reproducible builds · **63** checksummed release files & **4** deterministic archives
+- Full verification results, performance measurements, and limitations: **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)**
 
 ### External HTTP Security Header Assessments (December 30, 2026)
 
-Separate from application benchmarks, live HTTPS transport and browser security response headers were assessed across both public Cloudflare Pages surfaces (HTTP header scope only; not a comprehensive security certification):
+Live HTTPS response headers on both public Cloudflare Pages surfaces (header & transport scope only; not a comprehensive security audit):
 
 | Assessment | Website (`linenbook.pages.dev`) | Application (`linenbook-app.pages.dev`) |
 |---|---|---|
@@ -52,18 +51,15 @@ Separate from application benchmarks, live HTTPS transport and browser security 
 | **Mozilla HTTP Observatory** | **A+ · 145/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook.pages.dev)) | **A+ · 140/100** ([Report](https://developer.mozilla.org/en-US/observatory/analyze?host=linenbook-app.pages.dev)) |
 | **Observatory checks** | **12/12** | **12/12** |
 
-*Verification note:* Mozilla HTTP Observatory scores and live HTTPS response headers were verified programmatically on December 30, 2026; SecurityHeaders.com `A+ · 6/6` results (behind a non-browser anti-bot challenge) were personally confirmed in a standard browser on the same date. See **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)** for full benchmark methodology and limitations.
-
 ### Security Assurance & Release Integrity
 
-- **OWASP ASVS 5.0.0 self-assessment:** **131/156** applicable Level 1 & Level 2 requirements verified (**44/50** L1, **87/106** L2; **253** total official L1+L2 requirements assessed with explicit gaps and trade-offs documented — self-assessment only, not formal certification). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md)** and **[docs/ASVS_5_0_MATRIX.md](./docs/ASVS_5_0_MATRIX.md)**.
-- **OWASP ZAP 2.17.1 passive scan:** **0** high and **0** medium alerts across three disposable local synthetic targets (website, Offline PWA, and Self-Hosted PWA + Worker API; strictly passive, not penetration testing). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md#2-owasp-zap-passive-assessment)**.
-- **Continuous public verification:** [Public Release Verification workflow](./.github/workflows/verify-public-release.yml) verifies published release SHA-256 checksums, fail-closed Minisign signatures against the pinned publisher key (`Key ID C62309F9FD856A01`), SBOM/dependency parity, and public documentation hygiene on free read-only GitHub Actions runners (verifies published public release artifacts only, not private-source SAST or SLSA build provenance).
-- **Release signing & Minisign verification:** Official `v2.3.3` manifests are signed with Linenbook's offline Ed25519 Minisign key (`RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSAqFlaJ+`, Key ID `C62309F9FD856A01`, [`docs/LINENBOOK_SIGNING_KEY.pub`](./docs/LINENBOOK_SIGNING_KEY.pub) SHA-256 `6bf1fbe19d2b25f2653220e657c4b102f4e774453ce3b824dfa9059d03d04c8f`; cross-check at https://linenbook.pages.dev/docs#signing-key). Complete macOS, Windows, and Linux verification steps, key custody policy, and GitHub Immutable Releases workflow are documented in **[docs/RELEASE_SECURITY.md](./docs/RELEASE_SECURITY.md)**.
+- **OWASP ASVS 5.0.0 self-assessment (all 345 L1–L3 requirements):** `150/156` applicable L1–L2 (`96.2%`) and `200/221` applicable L1–L3 (`90.5%`) verified in self-assessment, with `0` unverified implementations and explicit local-first boundaries (not formal certification). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md)** and **[docs/ASVS_5_0_MATRIX.md](./docs/ASVS_5_0_MATRIX.md)**.
+- **OWASP ZAP 2.17.1 passive scan:** **0** high and **0** medium alerts across local synthetic website, Offline PWA, and Self-Hosted targets (passive inspection only). See **[docs/SECURITY_ASSURANCE.md](./docs/SECURITY_ASSURANCE.md#3-owasp-zap-passive-assessment)**.
+- **Release signing & automated checks:** Official manifests are signed with Linenbook's offline Ed25519 Minisign key (`Key ID C62309F9FD856A01`, [`docs/LINENBOOK_SIGNING_KEY.pub`](./docs/LINENBOOK_SIGNING_KEY.pub), SHA-256 `6bf1fbe19d2b25f2653220e657c4b102f4e774453ce3b824dfa9059d03d04c8f`) and continuously checked by [Public Release Verification](./.github/workflows/verify-public-release.yml). Full verification instructions and key policy: **[docs/RELEASE_SECURITY.md](./docs/RELEASE_SECURITY.md)**.
 
 ## Verifying Official Releases
 
-Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3/CHECKSUMS.txt`), `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives, and detached Minisign Ed25519 signatures (`ARCHIVE_CHECKSUMS.txt.minisig`, `CHECKSUMS.txt.minisig`):
+Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3-r1/CHECKSUMS.txt`), `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives, and detached Minisign Ed25519 signatures (`ARCHIVE_CHECKSUMS.txt.minisig`, `CHECKSUMS.txt.minisig`):
 
 - **Cryptographic publisher signature (Minisign):**
 
@@ -87,11 +83,11 @@ shasum -a 256 -c CHECKSUMS.txt
 - **Single unpacked edition** (run from the directory containing `CHECKSUMS.txt` and the unpacked edition folder):
 
 ```bash
-# Linenbook Self-Hosted (40 files):
-grep 'linenbook-self-hosted-v2.3.3/' CHECKSUMS.txt | shasum -a 256 -c -
+# Linenbook Self-Hosted (41 files):
+grep 'linenbook-self-hosted-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
 
-# Linenbook Offline PWA (17 files):
-grep 'linenbook-offline-pwa-v2.3.3/' CHECKSUMS.txt | shasum -a 256 -c -
+# Linenbook Offline PWA (18 files):
+grep 'linenbook-offline-pwa-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
 ```
 
 ## License & Brand Notice
@@ -112,4 +108,4 @@ Linenbook is **source-available** under the [PolyForm Shield License 1.0.0](./LI
 
 ---
 
-Crafted by Khaled Shehadeh · Linenbook `v2.3.3`
+Crafted by Khaled Shehadeh · Linenbook `v2.3.3-r1`

@@ -21,10 +21,10 @@ There is no central Linenbook account, no shared multi-user backend, and no tele
 
 ### 1. Install Worker dependencies
 
-Inside the unpacked `linenbook-self-hosted-v2.3.3` release package directory:
+Inside the unpacked `linenbook-self-hosted-v2.3.3-r1` release package directory:
 
 ```bash
-cd linenbook-self-hosted-v2.3.3
+cd linenbook-self-hosted-v2.3.3-r1
 npm ci --prefix server
 ```
 
