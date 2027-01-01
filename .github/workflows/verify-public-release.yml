@@ -66,11 +66,11 @@ jobs:
               "docs/RELEASE_SECURITY.md",
               "docs/SBOM.json",
               "docs/LINENBOOK_SIGNING_KEY.pub",
-              "releases/v2.3.3-r1/release-manifest.json",
-              "releases/v2.3.3-r1/CHECKSUMS.txt",
-              "releases/v2.3.3-r1/CHECKSUMS.txt.minisig",
-              "releases/v2.3.3-r1/ARCHIVE_CHECKSUMS.txt.minisig",
-              "releases/v2.3.3-r1/RELEASE_NOTES.md"
+              "releases/v2.3.3-r2/release-manifest.json",
+              "releases/v2.3.3-r2/CHECKSUMS.txt",
+              "releases/v2.3.3-r2/CHECKSUMS.txt.minisig",
+              "releases/v2.3.3-r2/ARCHIVE_CHECKSUMS.txt.minisig",
+              "releases/v2.3.3-r2/RELEASE_NOTES.md"
             ];
             for (const r of required) {
               if (!fs.existsSync(r)) throw new Error("Missing required public file: " + r);
@@ -86,11 +86,11 @@ jobs:
               throw new Error("Pinned official Minisign public key mismatch in docs/LINENBOOK_SIGNING_KEY.pub (sha256=" + pubSha256 + ")");
             }
 
-            const manifest = JSON.parse(fs.readFileSync("releases/v2.3.3-r1/release-manifest.json", "utf8"));
-            if (manifest.version !== "2.3.3" || manifest.releaseId !== "v2.3.3-r1" || manifest.schemaVersion !== 6 || manifest.syncProtocolVersion !== 5 || manifest.d1SchemaVersion !== 5) {
+            const manifest = JSON.parse(fs.readFileSync("releases/v2.3.3-r2/release-manifest.json", "utf8"));
+            if (manifest.version !== "2.3.3" || manifest.releaseId !== "v2.3.3-r2" || manifest.schemaVersion !== 6 || manifest.syncProtocolVersion !== 5 || manifest.d1SchemaVersion !== 5) {
               throw new Error("Release manifest contract mismatch: " + JSON.stringify(manifest));
             }
-            const checksumLines = fs.readFileSync("releases/v2.3.3-r1/CHECKSUMS.txt", "utf8").trim().split("\n");
+            const checksumLines = fs.readFileSync("releases/v2.3.3-r2/CHECKSUMS.txt", "utf8").trim().split("\n");
             if (checksumLines.length !== manifest.inventory.checksummedFileCount) {
               throw new Error("CHECKSUMS.txt count mismatch: " + checksumLines.length);
             }
@@ -108,30 +108,30 @@ jobs:
               throw new Error("ASVS 5.0.0 L1+L2+L3 matrix must contain exactly 345 unique official requirements; found rows=" + reqRows.length + " uniq=" + uniqueIds.size);
             }
 
-            console.log("PASS Public hygiene, v2.3.3-r1 manifest (" + checksumLines.length + " files), SECURITY.md, and ASVS 5.0.0 matrix (" + uniqueIds.size + " L1+L2+L3 reqs) verified.");
+            console.log("PASS Public hygiene, v2.3.3-r2 manifest (" + checksumLines.length + " files), SECURITY.md, and ASVS 5.0.0 matrix (" + uniqueIds.size + " L1+L2+L3 reqs) verified.");
           '
 
-      - name: Verify published v2.3.3-r1 GitHub Release archives, inner checksums & SBOM parity
+      - name: Verify published v2.3.3-r2 GitHub Release archives, inner checksums & SBOM parity
         run: |
           set -euo pipefail
           WORK="$(mktemp -d)"
           trap 'rm -rf "$WORK"' EXIT
-          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3-r1"
+          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3-r2"
 
-          for asset in             ARCHIVE_CHECKSUMS.txt             CHECKSUMS.txt             LICENSE             RELEASE_NOTES.md             THIRD_PARTY_NOTICES.md             release-manifest.json             linenbook-offline-pwa-v2.3.3-r1.tar.gz             linenbook-offline-pwa-v2.3.3-r1.zip             linenbook-self-hosted-v2.3.3-r1.tar.gz             linenbook-self-hosted-v2.3.3-r1.zip; do
+          for asset in             ARCHIVE_CHECKSUMS.txt             CHECKSUMS.txt             LICENSE             RELEASE_NOTES.md             THIRD_PARTY_NOTICES.md             release-manifest.json             linenbook-offline-pwa-v2.3.3-r2.tar.gz             linenbook-offline-pwa-v2.3.3-r2.zip             linenbook-self-hosted-v2.3.3-r2.tar.gz             linenbook-self-hosted-v2.3.3-r2.zip; do
             curl -fsSL -o "$WORK/$asset" "$BASE/$asset"
           done
 
           # 1. Archived repo CHECKSUMS.txt must match published GitHub Release CHECKSUMS.txt byte-for-byte
-          cmp -s releases/v2.3.3-r1/CHECKSUMS.txt "$WORK/CHECKSUMS.txt"
-          cmp -s releases/v2.3.3-r1/release-manifest.json "$WORK/release-manifest.json"
+          cmp -s releases/v2.3.3-r2/CHECKSUMS.txt "$WORK/CHECKSUMS.txt"
+          cmp -s releases/v2.3.3-r2/release-manifest.json "$WORK/release-manifest.json"
 
           # 2. Verify all 4 release archives against ARCHIVE_CHECKSUMS.txt
           (cd "$WORK" && sha256sum -c ARCHIVE_CHECKSUMS.txt)
 
           # 3. Unpack both tar.gz editions and verify all 63 files in CHECKSUMS.txt
-          tar -xzf "$WORK/linenbook-offline-pwa-v2.3.3-r1.tar.gz" -C "$WORK"
-          tar -xzf "$WORK/linenbook-self-hosted-v2.3.3-r1.tar.gz" -C "$WORK"
+          tar -xzf "$WORK/linenbook-offline-pwa-v2.3.3-r2.tar.gz" -C "$WORK"
+          tar -xzf "$WORK/linenbook-self-hosted-v2.3.3-r2.tar.gz" -C "$WORK"
           (cd "$WORK" && sha256sum -c CHECKSUMS.txt)
 
           # 4. Verify Offline PWA zero-dependency & offline CSP isolation, plus Self-Hosted SBOM/lockfile parity
@@ -139,8 +139,8 @@ jobs:
             const fs = require("fs");
             const path = require("path");
             const work = process.env.WORK_DIR;
-            const offDir = path.join(work, "linenbook-offline-pwa-v2.3.3-r1");
-            const shDir = path.join(work, "linenbook-self-hosted-v2.3.3-r1");
+            const offDir = path.join(work, "linenbook-offline-pwa-v2.3.3-r2");
+            const shDir = path.join(work, "linenbook-self-hosted-v2.3.3-r2");
 
             if (fs.existsSync(path.join(offDir, "package.json")) || fs.existsSync(path.join(offDir, "node_modules"))) {
               throw new Error("Offline PWA must contain zero npm packages");
@@ -204,20 +204,20 @@ jobs:
           tar -xzf "$MINISIGN_TGZ" -C "$WORK"
           MINISIGN_BIN="$WORK/minisign-linux/x86_64/minisign"
 
-          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3-r1"
+          BASE="https://github.com/Linenbook/linenbook/releases/download/v2.3.3-r2"
           for f in ARCHIVE_CHECKSUMS.txt CHECKSUMS.txt; do
-            # Both repo archive and live GitHub Release must carry matching detached signatures for v2.3.3-r1
-            test -f "releases/v2.3.3-r1/$f.minisig"
+            # Both repo archive and live GitHub Release must carry matching detached signatures for v2.3.3-r2
+            test -f "releases/v2.3.3-r2/$f.minisig"
             curl -fsSL -o "$WORK/$f" "$BASE/$f"
             curl -fsSL -o "$WORK/$f.minisig" "$BASE/$f.minisig"
-            cmp -s "releases/v2.3.3-r1/$f.minisig" "$WORK/$f.minisig"
+            cmp -s "releases/v2.3.3-r2/$f.minisig" "$WORK/$f.minisig"
             OUT="$("$MINISIGN_BIN" -Vm "$WORK/$f" -P "$EXPECTED_PUBKEY" 2>&1)"
             echo "$OUT"
             echo "$OUT" | grep -Fq "Signature and comment signature verified"
             if [ "$f" = "ARCHIVE_CHECKSUMS.txt" ]; then
-              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3-r1 Foundation archive manifest"
+              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3-r2 Foundation archive manifest"
             else
-              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3-r1 Foundation release manifest"
+              echo "$OUT" | grep -Fq "Trusted comment: Linenbook v2.3.3-r2 Foundation release manifest"
             fi
           done
-          echo "PASS Fail-closed detached Minisign cryptographic signatures verified against pinned key C62309F9FD856A01 for v2.3.3-r1 ARCHIVE_CHECKSUMS.txt and CHECKSUMS.txt."
+          echo "PASS Fail-closed detached Minisign cryptographic signatures verified against pinned key C62309F9FD856A01 for v2.3.3-r2 ARCHIVE_CHECKSUMS.txt and CHECKSUMS.txt."

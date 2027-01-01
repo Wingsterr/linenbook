@@ -2,6 +2,11 @@
 
 All notable public releases of **Linenbook** are documented here.
 
+## [2.3.3-r2] — Foundation (Hotfix)
+
+### Highlights
+- **Dismissible Security Notifications:** Security alert notices now appear in a dedicated dismissible banner separate from critical storage and synchronization warnings, while preserving the complete security event history in Settings.
+
 ## [2.3.3-r1] — Foundation (Polish & Security Hardening)
 
 ### Highlights

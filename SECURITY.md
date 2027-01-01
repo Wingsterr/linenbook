@@ -6,8 +6,8 @@ Security fixes and advisories target the current public release line:
 
 | Version | Supported | Notes |
 |---|---:|---|
-| `v2.3.3-r1` (Foundation) | **Yes** | Current public release (Linenbook Offline PWA, Linenbook Self-Hosted, and `linenbook.app`) |
-| `< v2.3.3-r1` | No | Upgrade to `v2.3.3-r1` following [docs/UPGRADES.md](./docs/UPGRADES.md) |
+| `v2.3.3-r2` (Foundation) | **Yes** | Current public release (Linenbook Offline PWA, Linenbook Self-Hosted, and `linenbook.app`) |
+| `< v2.3.3-r2` | No | Upgrade to `v2.3.3-r2` following [docs/UPGRADES.md](./docs/UPGRADES.md) |
 
 ## Reporting a Vulnerability
 

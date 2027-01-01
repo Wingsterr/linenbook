@@ -1,8 +1,8 @@
-# Linenbook v2.3.3-r1 — Verification & Benchmarks
+# Linenbook v2.3.3-r2 — Verification & Benchmarks
 
-This document summarizes the automated verification results, performance measurements, artifact sizes, reproducibility checks, test environments, and known limitations for **Linenbook `v2.3.3-r1` (Foundation)** (`schema v6`, `Sync Protocol v5`, `D1 schema v5`).
+This document summarizes the automated verification results, performance measurements, artifact sizes, reproducibility checks, test environments, and known limitations for **Linenbook `v2.3.3-r2` (Foundation)** (`schema v6`, `Sync Protocol v5`, `D1 schema v5`).
 
-All measurements below reflect controlled local verification against the `v2.3.3-r1` release build. They are published so users and self-hosters can inspect how Linenbook is verified, check official release files independently, and understand where automated testing ends.
+All measurements below reflect controlled local verification against the `v2.3.3-r2` release build. They are published so users and self-hosters can inspect how Linenbook is verified, check official release files independently, and understand where automated testing ends.
 
 ---
 
@@ -10,7 +10,7 @@ All measurements below reflect controlled local verification against the `v2.3.3
 
 | Verification Gate | Result | Scope |
 |---|---:|---|
-| Automated regression & security tests | **300 / 300** | Schema `v1 → v6` migrations, checklists, schedules, search, `NoteDocument v1` AST & native Toggle blocks, structural relocation, compact Space overview expansion, attachments, metadata stripping, ZIP/encrypted backups, outbox durability, sync convergence, WebAuthn/sessions/CSRF/framing/logging, domain redirect middleware, fuzzing, and release sanitization |
+| Automated regression & security tests | **301 / 301** | Schema `v1 → v6` migrations, checklists, schedules, search, `NoteDocument v1` AST & native Toggle blocks, structural relocation, compact Space overview expansion, dismissible security notices, attachments, metadata stripping, ZIP/encrypted backups, outbox durability, sync convergence, WebAuthn/sessions/CSRF/framing/logging, domain redirect middleware, fuzzing, and release sanitization |
 | Selected mutation checks *(fail-closed)* | **67 / 67** | Targeted mutations against URL allowlists, prototype-pollution guards, encryption AAD, session/cookie/HSTS/HTTPS/framing/logging rules, CSRF/Fetch Metadata, sync protocol `426` guards, tombstone persistence, CSP report pre-read limits, Toggle & AST allowlists, attachment magic bytes/metadata stripping, zip-slip/symlinks, backup SHA-256, and static path allowlists |
 | Static quality gates | **11 / 11** | Syntax check, JSDoc `strictNullChecks`, DOM sink allowlist (`0` dynamic HTML sinks; static first-party SVG icons only), security doc & limit contracts, dead-export check, exact dependency pinning & CycloneDX 1.5 SBOM, strict CSP & offline isolation, secret/file hygiene, immutable `v1.0.0` baseline, canonical version consistency, and cryptographic discovery + npmjs SHA-512 lockfile integrity |
 | Browser end-to-end verification | **15 / 15** | Headless Chrome across Standalone HTML (`file://`, HTTP, Web Crypto fallback), Offline PWA (`connect-src 'none'`, offline reload, edit-safe updates), Self-Hosted PWA (`1,000`-task cold-load LCP `88 ms`, `CLS = 0`), multi-version SW upgrades (`v2.1.0–v2.3.2`), Spaces, Pages, Toggle blocks, attachments, encrypted backups, and Settings; supplemented by Firefox Gecko verification |
@@ -53,24 +53,24 @@ Sizes below distinguish **raw uncompressed size**, **gzip-compressed transfer si
 
 | Artifact / Scope | Files | Raw Size | Gzip (level 9) | Notes |
 |---|---:|---:|---:|---|
-| Standalone HTML *(internal/recovery reference)* | 1 | **768,866 bytes** (`769 KB`) | **226,758 bytes** (`227 KB`) | Self-contained HTML with inline CSS/JS; zero network/sync code; not published as a web download |
-| **Linenbook Offline PWA** — installed app shell *(Service Worker precache)* | 9 | **790,282 bytes** | **239,037 bytes** | Assets stored in Cache Storage (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, SVG + 4 PNG icons) |
-| **Linenbook Offline PWA** — full static directory | 17 | **1,089,580 bytes** | **522,838 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
-| **Linenbook Self-Hosted PWA** — installed app shell *(Service Worker precache)* | 9 | **870,973 bytes** | **260,838 bytes** | Includes passkey auth & Sync Protocol v5 client; zero third-party client runtime packages |
-| **Linenbook Self-Hosted PWA** — full static directory | 17 | **1,170,133 bytes** | **544,632 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
+| Standalone HTML *(internal/recovery reference)* | 1 | **769,593 bytes** (`770 KB`) | **226,949 bytes** (`227 KB`) | Self-contained HTML with inline CSS/JS; zero network/sync code; not published as a web download |
+| **Linenbook Offline PWA** — installed app shell *(Service Worker precache)* | 9 | **791,009 bytes** | **239,192 bytes** | Assets stored in Cache Storage (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, SVG + 4 PNG icons) |
+| **Linenbook Offline PWA** — full static directory | 17 | **1,090,307 bytes** | **522,993 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
+| **Linenbook Self-Hosted PWA** — installed app shell *(Service Worker precache)* | 9 | **871,721 bytes** | **260,987 bytes** | Includes passkey auth & Sync Protocol v5 client; zero third-party client runtime packages |
+| **Linenbook Self-Hosted PWA** — full static directory | 17 | **1,170,881 bytes** | **544,784 bytes** | Includes `404.html`, 4 uncached PWA install screenshots, `sw.js`, `_headers`, `version.json` |
 
 ### Official Release Archives & Checksum Inventory
 
-Packaging `v2.3.3-r1` produces **63 checksummed release files** (`18` Offline PWA + `41` Self-Hosted + `4` root release metadata files; `64` total including `CHECKSUMS.txt`) and **4 deterministic release archives** (`ARCHIVE_CHECKSUMS.txt`):
+Packaging `v2.3.3-r2` produces **63 checksummed release files** (`18` Offline PWA + `41` Self-Hosted + `4` root release metadata files; `64` total including `CHECKSUMS.txt`) and **4 deterministic release archives** (`ARCHIVE_CHECKSUMS.txt`):
 
 | Release Archive | Included Files | Archive Size (bytes) |
 |---|---:|---:|
-| `linenbook-offline-pwa-v2.3.3-r1.tar.gz` | 18 | **526,800** |
-| `linenbook-offline-pwa-v2.3.3-r1.zip` | 18 | **528,149** |
-| `linenbook-self-hosted-v2.3.3-r1.tar.gz` | 41 | **614,821** |
-| `linenbook-self-hosted-v2.3.3-r1.zip` | 41 | **626,494** |
+| `linenbook-offline-pwa-v2.3.3-r2.tar.gz` | 18 | **526,947** |
+| `linenbook-offline-pwa-v2.3.3-r2.zip` | 18 | **528,304** |
+| `linenbook-self-hosted-v2.3.3-r2.tar.gz` | 41 | **614,985** |
+| `linenbook-self-hosted-v2.3.3-r2.zip` | 41 | **626,646** |
 
-*Note:* Summary kilobyte displays use `1 KB = 1,000 bytes` (`768,866 bytes ≈ 769 KB`, or `750.8 KiB`).
+*Note:* Summary kilobyte displays use `1 KB = 1,000 bytes` (`769,593 bytes ≈ 770 KB`, or `751.6 KiB`).
 
 ### Dependencies & Supply Chain
 
@@ -125,14 +125,14 @@ minisign -Vm CHECKSUMS.txt -P RWQBaoX9+QkjxqSWxwC6+RP2arsrxwL4sYL2DOIV7HzgpBEJSA
 shasum -a 256 -c ARCHIVE_CHECKSUMS.txt
 
 # 3. Verify an unpacked edition against CHECKSUMS.txt
-grep 'linenbook-offline-pwa-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
-grep 'linenbook-self-hosted-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-offline-pwa-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-self-hosted-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
 ```
 
-Inside an unpacked `linenbook-self-hosted-v2.3.3-r1` directory (Node.js `22.13+`):
+Inside an unpacked `linenbook-self-hosted-v2.3.3-r2` directory (Node.js `22.13+`):
 
 ```bash
-cd linenbook-self-hosted-v2.3.3-r1
+cd linenbook-self-hosted-v2.3.3-r2
 npm ci --prefix server
 npm audit --prefix server
 npm run selfhost:check-migrations

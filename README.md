@@ -16,7 +16,7 @@ Linenbook is a calm, offline-first personal productivity application for Mac, iP
 - **Responsible Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
 - **Help & Support (FAQ):** https://linenbook.app/install#support
 - **Contact & Support:** linenbook.official@outlook.com
-- **Current public release:** `v2.3.3-r1` (Foundation)
+- **Current public release:** `v2.3.3-r2` (Foundation)
 
 > This repository hosts official Linenbook public releases, installation and self-hosting documentation, security self-assessments, verification and benchmark reports, SBOMs, release checksums, changelogs, licensing, and issue reporting. The private development repository and internal commit history remain private.
 
@@ -31,13 +31,13 @@ Linenbook is a calm, offline-first personal productivity application for Mac, iP
 ## Public Editions
 
 1. **Linenbook Offline (PWA)** — Open or install from https://linenbook-app.pages.dev with no account required. All data stays locally on your device under a strict offline Content Security Policy (`connect-src 'none'`), with automatic edit-safe updates, rolling local snapshots, and portable backups.
-2. **Linenbook Self-Hosted** — Download `linenbook-self-hosted-v2.3.3-r1` from **GitHub Releases** (manifests archived in [`releases/v2.3.3-r1/`](./releases/v2.3.3-r1/)) to run your own private single-owner Cloudflare Worker + D1 sync server protected by WebAuthn passkeys, `__Host-` HTTPS cookies, step-up re-authentication, and 140-bit single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
+2. **Linenbook Self-Hosted** — Download `linenbook-self-hosted-v2.3.3-r2` from **GitHub Releases** (manifests archived in [`releases/v2.3.3-r2/`](./releases/v2.3.3-r2/)) to run your own private single-owner Cloudflare Worker + D1 sync server protected by WebAuthn passkeys, `__Host-` HTTPS cookies, step-up re-authentication, and 140-bit single-use recovery codes. See [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md) and [docs/UPGRADES.md](./docs/UPGRADES.md).
 
 ## Verification & Benchmarks
 
-Linenbook `v2.3.3-r1` is verified with automated regression, real local D1, browser, capacity, selected mutation, and clean two-build reproducibility checks:
+Linenbook `v2.3.3-r2` is verified with automated regression, real local D1, browser, capacity, selected mutation, and clean two-build reproducibility checks:
 
-- **769 KB** complete standalone build (`768,866` bytes raw / `226,758` bytes gzip) · **0** production client dependencies
+- **770 KB** complete standalone build (`769,593` bytes raw / `226,949` bytes gzip) · **0** production client dependencies
 - **100% byte-identical** reproducible builds · **63** checksummed release files & **4** deterministic archives
 - Full verification results, performance measurements, and limitations: **[docs/BENCHMARKS.md](./docs/BENCHMARKS.md)**
 
@@ -59,7 +59,7 @@ Live HTTPS response headers on both public Cloudflare Pages surfaces (header & t
 
 ## Verifying Official Releases
 
-Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3-r1/CHECKSUMS.txt`), `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives, and detached Minisign Ed25519 signatures (`ARCHIVE_CHECKSUMS.txt.minisig`, `CHECKSUMS.txt.minisig`):
+Every official release ships with a sorted SHA-256 `CHECKSUMS.txt` manifest (also archived under `releases/v2.3.3-r2/CHECKSUMS.txt`), `ARCHIVE_CHECKSUMS.txt` for the four `.tar.gz` and `.zip` release archives, and detached Minisign Ed25519 signatures (`ARCHIVE_CHECKSUMS.txt.minisig`, `CHECKSUMS.txt.minisig`):
 
 - **Cryptographic publisher signature (Minisign):**
 
@@ -84,10 +84,10 @@ shasum -a 256 -c CHECKSUMS.txt
 
 ```bash
 # Linenbook Self-Hosted (41 files):
-grep 'linenbook-self-hosted-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-self-hosted-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
 
 # Linenbook Offline PWA (18 files):
-grep 'linenbook-offline-pwa-v2.3.3-r1/' CHECKSUMS.txt | shasum -a 256 -c -
+grep 'linenbook-offline-pwa-v2.3.3-r2/' CHECKSUMS.txt | shasum -a 256 -c -
 ```
 
 ## License & Brand Notice
@@ -108,4 +108,4 @@ Linenbook is **source-available** under the [PolyForm Shield License 1.0.0](./LI
 
 ---
 
-Crafted by Khaled Shehadeh · Linenbook `v2.3.3-r1`
+Crafted by Khaled Shehadeh · Linenbook `v2.3.3-r2`
